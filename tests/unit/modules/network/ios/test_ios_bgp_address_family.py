@@ -2016,3 +2016,122 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
         set_module_args(self._bmp_af_args({"server": 3}, "merged"))
         result = self.execute_module(failed=True)
         self.assertIn("server", result["msg"])
+
+    def test_ios_bgp_address_family_inherit_peer_policy_merged(self):
+        self.execute_show_command.return_value = dedent(
+            """\
+            router bgp 65000
+             bgp log-neighbor-changes
+            """,
+        )
+        set_module_args(
+            dict(
+                config=dict(
+                    as_number="65000",
+                    address_family=[
+                        dict(
+                            afi="ipv4",
+                            safi="unicast",
+                            vrf="TEST",
+                            neighbors=[
+                                dict(
+                                    neighbor_address="172.19.10.255",
+                                    activate=True,
+                                    inherit="peer_policy_template",
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="merged",
+            ),
+        )
+        commands = [
+            "router bgp 65000",
+            "address-family ipv4 unicast vrf TEST",
+            "neighbor 172.19.10.255 activate",
+            "neighbor 172.19.10.255 inherit peer-policy peer_policy_template",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=True)
+        self.assertEqual(sorted(result["commands"]), sorted(commands))
+
+    def test_ios_bgp_address_family_inherit_peer_session_merged(self):
+        self.execute_show_command.return_value = dedent(
+            """\
+            router bgp 65000
+             bgp log-neighbor-changes
+            """,
+        )
+        set_module_args(
+            dict(
+                config=dict(
+                    as_number="65000",
+                    address_family=[
+                        dict(
+                            afi="ipv4",
+                            safi="unicast",
+                            vrf="TEST",
+                            neighbors=[
+                                dict(
+                                    neighbor_address="172.19.10.255",
+                                    activate=True,
+                                    inherit_peer_session="peer_session_template",
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="merged",
+            ),
+        )
+        commands = [
+            "router bgp 65000",
+            "address-family ipv4 unicast vrf TEST",
+            "neighbor 172.19.10.255 activate",
+            "neighbor 172.19.10.255 inherit peer-session peer_session_template",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=True)
+        self.assertEqual(sorted(result["commands"]), sorted(commands))
+
+    def test_ios_bgp_address_family_inherit_both_merged(self):
+        self.execute_show_command.return_value = dedent(
+            """\
+            router bgp 65000
+             bgp log-neighbor-changes
+            """,
+        )
+        set_module_args(
+            dict(
+                config=dict(
+                    as_number="65000",
+                    address_family=[
+                        dict(
+                            afi="ipv4",
+                            safi="unicast",
+                            vrf="TEST",
+                            neighbors=[
+                                dict(
+                                    neighbor_address="172.19.10.255",
+                                    activate=True,
+                                    inherit="peer_policy_template",
+                                    inherit_peer_session="peer_session_template",
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="merged",
+            ),
+        )
+        commands = [
+            "router bgp 65000",
+            "address-family ipv4 unicast vrf TEST",
+            "neighbor 172.19.10.255 activate",
+            "neighbor 172.19.10.255 inherit peer-policy peer_policy_template",
+            "neighbor 172.19.10.255 inherit peer-session peer_session_template",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=True)
+        self.assertEqual(sorted(result["commands"]), sorted(commands))

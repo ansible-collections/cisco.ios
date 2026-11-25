@@ -1,0 +1,38 @@
+---
+- ansible.builtin.debug:
+    msg: START inherit_peer_session ios_bgp_address_family integration test on connection={{ ansible_connection }}
+
+- block:
+    - name: Set up BGP peer-session and peer-policy templates
+      cisco.ios.ios_config:
+        lines:
+          - template peer-session MY-PEER-SESSION
+          - exit-peer-session
+          - template peer-policy MY-PEER-POLICY
+          - exit-peer-policy
+        parents: router bgp 65000
+
+    - name: Merge neighbor with both inherit options in ipv4 unicast address-family
+      register: result
+      cisco.ios.ios_bgp_address_family:
+        config:
+          as_number: "65000"
+          address_family:
+            - afi: ipv4
+              neighbors:
+                - neighbor_address: "10.1.1.100"
+                  remote_as: "200"
+                  activate: true
+                  inherit: MY-PEER-POLICY
+                  inherit_peer_session: MY-PEER-SESSION
+        state: merged
+
+    - name: Assert that correct set of commands were generated
+      ansible.builtin.assert:
+        that:
+          - "{{ inherit_peer_session['commands'] | symmetric_difference(result['commands']) | length == 0 }}"
+
+  always:
+    - name: Remove BGP global configuration
+      cisco.ios.ios_bgp_global:
+        state: purged
