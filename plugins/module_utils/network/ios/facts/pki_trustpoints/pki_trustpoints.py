@@ -110,23 +110,33 @@ class Pki_trustpointsFacts(object):
             elif mode == "trustpoint":
                 trustpoint_lines.append(line)
             elif mode == "chain":
-                match = re.match(
-                    r"^\scertificate\s(?:(?P<kind>ca|self-signed)\s)?(?P<serial>\S+)\s*$",
-                    line,
-                )
-                if match:
-                    current = {
-                        "kind": match.group("kind") or "device",
-                        "serial": match.group("serial"),
-                        "hex": "",
-                    }
-                    chains[name].append(current)
-                elif current is not None and re.match(r"^\s+[0-9A-Fa-f ]+$", line):
-                    current["hex"] += line.replace(" ", "").strip()
+                current = Pki_trustpointsFacts._chain_line(line, chains[name], current)
+        Pki_trustpointsFacts._decode(chains)
+        return trustpoint_lines, chains
+
+    @staticmethod
+    def _chain_line(line, certificates, current):
+        """A line of a chain: a new certificate, or the hexadecimal words of the current one."""
+        match = re.match(
+            r"^\scertificate\s(?:(?P<kind>ca|self-signed)\s)?(?P<serial>\S+)\s*$",
+            line,
+        )
+        if match:
+            current = {
+                "kind": match.group("kind") or "device",
+                "serial": match.group("serial"),
+                "hex": "",
+            }
+            certificates.append(current)
+        elif current is not None and re.match(r"^(?=.{2})\s+(?:[0-9A-Fa-f][0-9A-Fa-f ]*)?$", line):
+            current["hex"] += line.replace(" ", "").strip()
+        return current
+
+    @staticmethod
+    def _decode(chains):
         for certificates in chains.values():
             for certificate in certificates:
                 try:
                     certificate["der"] = binascii.unhexlify(certificate.pop("hex"))
                 except (binascii.Error, ValueError):
                     certificate["der"] = b""
-        return trustpoint_lines, chains

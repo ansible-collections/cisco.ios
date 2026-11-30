@@ -136,17 +136,25 @@ class Pki_trustpoints(ResourceModule):
         if isinstance(value, str):
             return path if "\n" in value or "\r" in value else None
         if isinstance(value, dict):
-            for key, item in value.items():
-                if key == "ca_certificate":
-                    continue
-                found = self._find_line_break(item, "%s.%s" % (path, key) if path else key)
-                if found:
-                    return found
-        elif isinstance(value, list):
-            for item in value:
-                found = self._find_line_break(item, path)
-                if found:
-                    return found
+            return self._find_in_dict(value, path)
+        if isinstance(value, list):
+            return self._find_in_list(value, path)
+        return None
+
+    def _find_in_dict(self, value, path):
+        for key, item in value.items():
+            if key == "ca_certificate":
+                continue
+            found = self._find_line_break(item, "%s.%s" % (path, key) if path else key)
+            if found:
+                return found
+        return None
+
+    def _find_in_list(self, value, path):
+        for item in value:
+            found = self._find_line_break(item, path)
+            if found:
+                return found
         return None
 
     @staticmethod
@@ -184,20 +192,24 @@ class Pki_trustpoints(ResourceModule):
 
     def _wanted(self, want, have):
         if self.state == "merged":
-            wanted = deepcopy(have)
-            for key, value in want.items():
-                if key == "enrollment" and (have.get(key) or {}).get("type") != value["type"]:
-                    # another method does not keep the options of the previous one, pem for instance
-                    wanted[key] = value
-                elif isinstance(value, dict):
-                    wanted[key] = dict_merge(wanted.get(key) or {}, value)
-                else:
-                    wanted[key] = value
-            return wanted
+            return self._merged(want, have)
         wanted = deepcopy(want)
         for key in ALWAYS_SET:
             if key not in wanted and key in have:
                 wanted[key] = have[key]
+        return wanted
+
+    @staticmethod
+    def _merged(want, have):
+        wanted = deepcopy(have)
+        for key, value in want.items():
+            if key == "enrollment" and (have.get(key) or {}).get("type") != value["type"]:
+                # another method does not keep the options of the previous one, pem for instance
+                wanted[key] = value
+            elif isinstance(value, dict):
+                wanted[key] = dict_merge(wanted.get(key) or {}, value)
+            else:
+                wanted[key] = value
         return wanted
 
     def _compare_certificate(self, name, wanted, pem, have_pem):
