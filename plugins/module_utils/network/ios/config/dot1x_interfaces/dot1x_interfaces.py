@@ -97,6 +97,44 @@ def _set(data, path, value):
     data[path[-1]] = value
 
 
+def _timer_problem(timer):
+    if timer is not None and bool(timer.get("server")) == (timer.get("seconds") is not None):
+        return "authentication.timer.reauthenticate needs either server or seconds"
+    return None
+
+
+def _fail_problem(fail):
+    if not fail:
+        return None
+    action = fail.get("action")
+    if action == "authorize" and fail.get("vlan") is None:
+        return "authentication.event.fail with action authorize needs a vlan"
+    if action == "next_method" and fail.get("vlan") is not None:
+        return "authentication.event.fail with action next_method does not take a vlan"
+    if action is None:
+        return "authentication.event.fail needs an action"
+    return None
+
+
+def _server_dead_problem(dead):
+    if not dead:
+        return None
+    action = dead.get("action")
+    if action == "reinitialize" and (dead.get("vlan") is None or dead.get("voice")):
+        return "authentication.event.server_dead with action reinitialize needs a vlan and takes no voice"
+    if action == "authorize" and dead.get("vlan") is None and not dead.get("voice"):
+        return "authentication.event.server_dead with action authorize needs a vlan or voice"
+    if action is None:
+        return "authentication.event.server_dead needs an action"
+    return None
+
+
+def _no_response_problem(no_response):
+    if no_response and no_response.get("vlan") is None:
+        return "authentication.event.no_response needs a vlan"
+    return None
+
+
 class Dot1x_interfaces(ResourceModule):
     """
     The ios_dot1x_interfaces config class
@@ -130,10 +168,7 @@ class Dot1x_interfaces(ResourceModule):
         haved = self._by_name(self.have)
 
         if self.state == "deleted":
-            # without config: every interface that has options
-            for name in wantd or haved:
-                if name in haved:
-                    self._compare({"name": name}, haved[name])
+            self._generate_deleted(wantd, haved)
             return
 
         if self.state == "overridden":
@@ -148,32 +183,43 @@ class Dot1x_interfaces(ResourceModule):
                 want = self._merge(want, have)
             self._compare(want, have)
 
+    def _generate_deleted(self, wantd, haved):
+        # without config: every interface that has options
+        for name in wantd or haved:
+            if name in haved:
+                self._compare({"name": name}, haved[name])
+
     def _by_name(self, interfaces, validate=False):
         result = {}
         for item in deepcopy(interfaces) or []:
             if validate:
                 # before the name is normalized, that could drop a line break
-                path = self._find_line_break(item)
-                if path:
-                    self._module.fail_json(
-                        msg="%s: %s must be a single line, it contains a line break."
-                        % (repr(item["name"]).strip("'"), path),
-                    )
+                self._check_line_break(item)
             # "Gi1/0/1" in the task and "GigabitEthernet1/0/1" on the device are the same interface
             item["name"] = normalize_interface(item["name"])
             if validate:
-                if item["name"] in result:
-                    self._module.fail_json(
-                        msg="%s: the interface is listed more than once, list it only once."
-                        % item["name"],
-                    )
-                self._validate(item)
+                self._check_unique(item, result)
             fail = _get(item, FAIL)
             if fail and fail.get("retry") == DEFAULT_RETRY:
                 # IOS does not print "retry 2"
                 del fail["retry"]
             result[item["name"]] = item
         return result
+
+    def _check_line_break(self, item):
+        path = self._find_line_break(item)
+        if path:
+            self._module.fail_json(
+                msg="%s: %s must be a single line, it contains a line break."
+                % (repr(item["name"]).strip("'"), path),
+            )
+
+    def _check_unique(self, item, result):
+        if item["name"] in result:
+            self._module.fail_json(
+                msg="%s: the interface is listed more than once, list it only once." % item["name"],
+            )
+        self._validate(item)
 
     @staticmethod
     def _merge(want, have):
@@ -187,39 +233,16 @@ class Dot1x_interfaces(ResourceModule):
 
     def _validate(self, item):
         """The combinations IOS refuses."""
-        name = item["name"]
         event = (item.get("authentication") or {}).get("event") or {}
         timer = ((item.get("authentication") or {}).get("timer") or {}).get("reauthenticate")
-        problem = None
-        fail = event.get("fail")
-        dead = event.get("server_dead")
-        if timer is not None and bool(timer.get("server")) == (timer.get("seconds") is not None):
-            problem = "authentication.timer.reauthenticate needs either server or seconds"
-        elif fail and fail.get("action") == "authorize" and fail.get("vlan") is None:
-            problem = "authentication.event.fail with action authorize needs a vlan"
-        elif fail and fail.get("action") == "next_method" and fail.get("vlan") is not None:
-            problem = "authentication.event.fail with action next_method does not take a vlan"
-        elif fail and fail.get("action") is None:
-            problem = "authentication.event.fail needs an action"
-        elif (
-            dead
-            and dead.get("action") == "reinitialize"
-            and (dead.get("vlan") is None or dead.get("voice"))
-        ):
-            problem = "authentication.event.server_dead with action reinitialize needs a vlan and takes no voice"
-        elif (
-            dead
-            and dead.get("action") == "authorize"
-            and dead.get("vlan") is None
-            and not dead.get("voice")
-        ):
-            problem = "authentication.event.server_dead with action authorize needs a vlan or voice"
-        elif dead and dead.get("action") is None:
-            problem = "authentication.event.server_dead needs an action"
-        elif event.get("no_response") and event["no_response"].get("vlan") is None:
-            problem = "authentication.event.no_response needs a vlan"
+        problem = (
+            _timer_problem(timer)
+            or _fail_problem(event.get("fail"))
+            or _server_dead_problem(event.get("server_dead"))
+            or _no_response_problem(event.get("no_response"))
+        )
         if problem:
-            self._module.fail_json(msg="%s: %s." % (name, problem))
+            self._module.fail_json(msg="%s: %s." % (item["name"], problem))
 
     def _find_line_break(self, value, path=""):
         """Return the name of the first option holding a line break, or None."""

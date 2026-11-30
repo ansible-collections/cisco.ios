@@ -27,6 +27,8 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.r
 # makes parsing a switch with more than a thousand interfaces slow.
 _NAME = "interface"
 _AUTH = "authentication"
+_METHOD = r"(?:dot1x|mab|webauth)"
+_METHODS = _METHOD + r"(?:\s" + _METHOD + r")*"
 
 
 def _dash(value):
@@ -88,7 +90,7 @@ class Dot1x_interfacesTemplate(NetworkTemplate):
         {
             # "mab eap" is read as enabled as well, the module does not change the eap option
             "name": "mab",
-            "getval": re.compile(r"^\s+mab(?:\s.*)?\s*$"),
+            "getval": re.compile(r"^\s+mab(?:\s.*)?$"),
             "setval": "mab",
             "result": {_NAME: {"mab": True}},
         },
@@ -168,14 +170,14 @@ class Dot1x_interfacesTemplate(NetworkTemplate):
         },
         {
             "name": "order",
-            "getval": re.compile(r"^\s+authentication\sorder\s(?P<methods>(?:dot1x|mab|webauth)(?:\s(?:dot1x|mab|webauth))*)\s*$"),
+            "getval": re.compile(r"^\s+authentication\sorder\s(?P<methods>" + _METHODS + r")\s*$"),
             "setval": "authentication order {{ authentication.order | join(' ') }}",
             "compval": "authentication.order",
             "result": {_NAME: {_AUTH: {"order": "{{ methods.split() }}"}}},
         },
         {
             "name": "priority",
-            "getval": re.compile(r"^\s+authentication\spriority\s(?P<methods>(?:dot1x|mab|webauth)(?:\s(?:dot1x|mab|webauth))*)\s*$"),
+            "getval": re.compile(r"^\s+authentication\spriority\s(?P<methods>" + _METHODS + r")\s*$"),
             "setval": "authentication priority {{ authentication.priority | join(' ') }}",
             "compval": "authentication.priority",
             "result": {_NAME: {_AUTH: {"priority": "{{ methods.split() }}"}}},
