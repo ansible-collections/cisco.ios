@@ -54,11 +54,13 @@
               frequency: 20
         state: merged
 
-    - name: Merged - assert only the frequency was sent
+    - name: Merged - assert only the frequency was sent, the schedule is stopped and started around it
       ansible.builtin.assert:
         that:
           - result.changed == true
-          - result.commands == ['ip sla 91', 'frequency 20']
+          - >-
+            result.commands == ['no ip sla schedule 91', 'ip sla 91', 'frequency 20',
+            'ip sla schedule 91 life forever start-time now']
           - result.after.operations | selectattr('operation_id', 'equalto', 91) | map(attribute='timeout') | first == 6000
   always:
     - ansible.builtin.include_tasks: _remove_config.yaml
