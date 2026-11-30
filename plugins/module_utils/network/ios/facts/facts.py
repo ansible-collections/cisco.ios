@@ -60,7 +60,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.interf
     InterfacesFacts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.ip_sla_global.ip_sla_global import (
-    Ip_sla_globalFacts,
+    IpSlaGlobalFacts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.l2_interfaces.l2_interfaces import (
     L2_interfacesFacts,
@@ -182,7 +182,7 @@ FACT_RESOURCE_SUBSETS = dict(
     flow_monitor_global=Flow_monitor_globalFacts,
     flow_monitor_interfaces=Flow_monitor_interfacesFacts,
     monitor_sessions=Monitor_sessionsFacts,
-    ip_sla_global=Ip_sla_globalFacts,
+    ip_sla_global=IpSlaGlobalFacts,
 )
 
 

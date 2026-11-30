@@ -29,7 +29,7 @@ The arg spec for the ios_ip_sla_global module
 """
 
 
-class Ip_sla_globalArgs(object):  # pylint: disable=R0903
+class IpSlaGlobalArgs(object):  # pylint: disable=R0903
     """The arg spec for the ios_ip_sla_global module"""
 
     argument_spec = {

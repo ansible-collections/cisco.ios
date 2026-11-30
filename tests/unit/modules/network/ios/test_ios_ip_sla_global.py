@@ -70,7 +70,7 @@ class TestIosIpSlaModule(TestIosModule):
 
         self.mock_execute_show_command = patch(
             "ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.ip_sla_global.ip_sla_global."
-            "Ip_sla_globalFacts.get_ip_sla_global_data",
+            "IpSlaGlobalFacts.get_ip_sla_global_data",
         )
         self.execute_show_command = self.mock_execute_show_command.start()
 

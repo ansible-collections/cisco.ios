@@ -29,7 +29,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.facts 
     Facts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.ip_sla_global import (
-    Ip_sla_globalTemplate,
+    IpSlaGlobalTemplate,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.utils.utils import (
     normalize_interface,
@@ -61,18 +61,18 @@ def _op_type(op):
     return None
 
 
-class Ip_sla_global(ResourceModule):
+class IpSlaGlobal(ResourceModule):
     """
     The ios_ip_sla_global config class
     """
 
     def __init__(self, module):
-        super(Ip_sla_global, self).__init__(
+        super(IpSlaGlobal, self).__init__(
             empty_fact_val={},
             facts_module=Facts(module),
             module=module,
             resource="ip_sla_global",
-            tmplt=Ip_sla_globalTemplate(),
+            tmplt=IpSlaGlobalTemplate(),
         )
 
     def execute_module(self):

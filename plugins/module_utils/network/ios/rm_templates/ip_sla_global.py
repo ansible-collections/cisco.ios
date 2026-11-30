@@ -9,7 +9,7 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 """
-The Ip_sla_global parser templates file. This contains
+The IpSlaGlobal parser templates file. This contains
 a list of parser definitions and associated functions that
 facilitates both facts gathering and native command generation for
 the given network resource.
@@ -47,9 +47,9 @@ def _option(name, regex, setval, value, remval=None):
     return parser
 
 
-class Ip_sla_globalTemplate(NetworkTemplate):
+class IpSlaGlobalTemplate(NetworkTemplate):
     def __init__(self, lines=None, module=None):
-        super(Ip_sla_globalTemplate, self).__init__(lines=lines, tmplt=self, module=module)
+        super(IpSlaGlobalTemplate, self).__init__(lines=lines, tmplt=self, module=module)
 
     # fmt: off
     PARSERS = [

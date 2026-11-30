@@ -20,25 +20,25 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common i
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.ip_sla_global.ip_sla_global import (
-    Ip_sla_globalArgs,
+    IpSlaGlobalArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.ip_sla_global import (
-    Ip_sla_globalTemplate,
+    IpSlaGlobalTemplate,
 )
 
 
-class Ip_sla_globalFacts(object):
+class IpSlaGlobalFacts(object):
     """The ios ip_sla_global facts class"""
 
     def __init__(self, module, subspec="config", options="options"):
         self._module = module
-        self.argument_spec = Ip_sla_globalArgs.argument_spec
+        self.argument_spec = IpSlaGlobalArgs.argument_spec
 
     def get_ip_sla_global_data(self, connection):
         return connection.get("show running-config | section ^ip sla")
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for Ip_sla_global network resource
+        """Populate the facts for IpSlaGlobal network resource
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -52,7 +52,7 @@ class Ip_sla_globalFacts(object):
         if not data:
             data = self.get_ip_sla_global_data(connection)
 
-        ip_sla_parser = Ip_sla_globalTemplate(lines=data.splitlines(), module=self._module)
+        ip_sla_parser = IpSlaGlobalTemplate(lines=data.splitlines(), module=self._module)
         objs = ip_sla_parser.parse()
 
         # operations are collected keyed by id, the argspec wants a list

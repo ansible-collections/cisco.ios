@@ -454,10 +454,10 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.u
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.ip_sla_global.ip_sla_global import (
-    Ip_sla_globalArgs,
+    IpSlaGlobalArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.config.ip_sla_global.ip_sla_global import (
-    Ip_sla_global,
+    IpSlaGlobal,
 )
 
 
@@ -468,7 +468,7 @@ def main():
     :returns: the result form module invocation
     """
     module = AnsibleModule(
-        argument_spec=Ip_sla_globalArgs.argument_spec,
+        argument_spec=IpSlaGlobalArgs.argument_spec,
         mutually_exclusive=[["config", "running_config"]],
         required_if=[
             ["state", "merged", ["config"]],
@@ -480,7 +480,7 @@ def main():
         supports_check_mode=True,
     )
 
-    result = Ip_sla_global(module).execute_module()
+    result = IpSlaGlobal(module).execute_module()
     emit_warnings(module, result)
     module.exit_json(**result)
 
