@@ -253,6 +253,49 @@ class TestIosRadiusGlobalModule(TestIosModule):
         )
         self.assertIn("attribute 77 is sent by default", result["msg"])
 
+    def test_ios_radius_global_duplicate_entries_fail(self):
+        for config, text in (
+            ({"servers": [{"name": "A"}, {"name": "A"}]}, "name of servers must be unique"),
+            (
+                {"attributes": [{"number": 6, "on_for_login_auth": True}] * 2},
+                "number of attributes must be unique",
+            ),
+        ):
+            for state in ("merged", "replaced", "overridden", "deleted", "rendered"):
+                result = self._run("", config, state=state, failed=True)
+                self.assertIn(text, result["msg"])
+
+    def test_ios_radius_global_line_break_fails_without_echoing_the_secret(self):
+        for value in ("secret\nexit", "secret\rexit"):
+            for state in ("merged", "overridden", "deleted", "rendered"):
+                result = self._run(
+                    "",
+                    {
+                        "servers": [
+                            {
+                                "name": "A",
+                                "address": {"ipv4": "192.0.2.1"},
+                                "key": {"type": 0, "value": value},
+                            },
+                        ],
+                    },
+                    state=state,
+                    failed=True,
+                )
+                self.assertIn("servers entry 1: key.value must be a single line", result["msg"])
+                self.assertNotIn("secret", result["msg"])
+
+    def test_ios_radius_global_line_break_in_name_or_global_option_fails(self):
+        result = self._run("", {"servers": [{"name": "A\nexit"}]}, state="rendered", failed=True)
+        self.assertIn("servers entry 1: name", result["msg"])
+        result = self._run(
+            "",
+            {"source_interface": {"name": "Vlan10", "vrf": "V\nexit"}},
+            state="rendered",
+            failed=True,
+        )
+        self.assertIn("source_interface.vrf must be a single line", result["msg"])
+
     # ------------------------------------------------------------------ servers
     def test_ios_radius_global_merged_server_changes_only_what_is_in_the_task(self):
         result = self._run(

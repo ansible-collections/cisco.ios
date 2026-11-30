@@ -74,6 +74,7 @@ options:
           - RADIUS attributes (C(radius-server attribute)).
           - The attributes that IOS sends by default, for example 77 with I(include_in_access_req) and
             I(include_in_acct_req), cannot be switched off with this module.
+          - Each I(number) can be listed only once.
         type: list
         elements: dict
         suboptions:
@@ -94,7 +95,9 @@ options:
             description: Include the attribute in the accounting requests (C(include-in-acct-req)).
             type: bool
       servers:
-        description: RADIUS servers (C(radius server)).
+        description:
+          - RADIUS servers (C(radius server)).
+          - Each I(name) can be listed only once. No value of the task may contain a line break.
         type: list
         elements: dict
         suboptions:

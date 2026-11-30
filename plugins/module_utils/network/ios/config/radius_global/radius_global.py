@@ -85,6 +85,7 @@ class Radius_global(ResourceModule):
         """Generate configuration commands to send based on
         want, have and desired state.
         """
+        self._validate(self.want)
         want = self._prepare(self.want)
         have = self._prepare(self.have)
         wservers, hservers = want.pop("servers"), have.pop("servers")
@@ -104,6 +105,50 @@ class Radius_global(ResourceModule):
         # keep the order of the task, it makes the commands deterministic
         for name, server in wservers.items():
             self._server(server, hservers.get(name, {}))
+
+    def _validate(self, want):
+        """Refuse a task that cannot be sent as it is written.
+
+        Every value ends up in the command stream, a line break in one of them would start a
+        new command, and an entry that is listed twice would silently drop the first one.
+        Secret values are never part of the messages.
+        """
+        for option, key in (("servers", "name"), ("attributes", "number")):
+            keys = [item[key] for item in (want or {}).get(option) or []]
+            duplicates = sorted({k for k in keys if keys.count(k) > 1}, key=str)
+            if duplicates:
+                self._module.fail_json(
+                    msg="%s of %s must be unique, it is listed more than once: %s."
+                    % (key, option, ", ".join(str(k) for k in duplicates)),
+                )
+        for option, value in (want or {}).items():
+            if isinstance(value, list):
+                for index, item in enumerate(value):
+                    path = self._find_line_break(item)
+                    if path:
+                        self._fail_line_break("%s entry %d" % (option, index + 1), path)
+            else:
+                path = self._find_line_break(value)
+                if path:
+                    self._fail_line_break(
+                        "global options", "%s.%s" % (option, path) if path else option
+                    )
+
+    def _fail_line_break(self, entry, path):
+        self._module.fail_json(
+            msg="%s: %s must be a single line, it contains a line break." % (entry, path),
+        )
+
+    def _find_line_break(self, value, path=""):
+        """Return the name of the first option holding a line break, or None."""
+        if isinstance(value, str):
+            return path or "value" if "\n" in value or "\r" in value else None
+        if isinstance(value, dict):
+            for key, item in value.items():
+                found = self._find_line_break(item, "%s.%s" % (path, key) if path else key)
+                if found:
+                    return found
+        return None
 
     def _prepare(self, config):
         """Servers and attributes as dicts, interface names in their full form."""
