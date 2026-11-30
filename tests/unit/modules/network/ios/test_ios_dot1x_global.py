@@ -66,7 +66,7 @@ class TestIosDot1xGlobalModule(TestIosModule):
 
         self.mock_execute_show_command = patch(
             "ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.dot1x_global.dot1x_global."
-            "Dot1x_globalFacts.get_dot1x_global_data",
+            "Dot1xGlobalFacts.get_dot1x_global_data",
         )
         self.execute_show_command = self.mock_execute_show_command.start()
 

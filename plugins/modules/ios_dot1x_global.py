@@ -289,10 +289,10 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.u
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.dot1x_global.dot1x_global import (
-    Dot1x_globalArgs,
+    Dot1xGlobalArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.config.dot1x_global.dot1x_global import (
-    Dot1x_global,
+    Dot1xGlobal,
 )
 
 
@@ -303,7 +303,7 @@ def main():
     :returns: the result form module invocation
     """
     module = AnsibleModule(
-        argument_spec=Dot1x_globalArgs.argument_spec,
+        argument_spec=Dot1xGlobalArgs.argument_spec,
         mutually_exclusive=[["config", "running_config"]],
         required_if=[
             ["state", "merged", ["config"]],
@@ -315,7 +315,7 @@ def main():
         supports_check_mode=True,
     )
 
-    result = Dot1x_global(module).execute_module()
+    result = Dot1xGlobal(module).execute_module()
     emit_warnings(module, result)
     module.exit_json(**result)
 

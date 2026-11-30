@@ -28,7 +28,7 @@ The arg spec for the ios_dot1x_global module
 """
 
 
-class Dot1x_globalArgs(object):  # pylint: disable=R0903
+class Dot1xGlobalArgs(object):  # pylint: disable=R0903
     """The arg spec for the ios_dot1x_global module"""
 
     argument_spec = {

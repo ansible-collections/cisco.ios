@@ -29,7 +29,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.facts 
     Facts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.dot1x_global import (
-    Dot1x_globalTemplate,
+    Dot1xGlobalTemplate,
 )
 
 
@@ -45,18 +45,18 @@ DEFAULTS = {
 }
 
 
-class Dot1x_global(ResourceModule):
+class Dot1xGlobal(ResourceModule):
     """
     The ios_dot1x_global config class
     """
 
     def __init__(self, module):
-        super(Dot1x_global, self).__init__(
+        super(Dot1xGlobal, self).__init__(
             empty_fact_val={},
             facts_module=Facts(module),
             module=module,
             resource="dot1x_global",
-            tmplt=Dot1x_globalTemplate(),
+            tmplt=Dot1xGlobalTemplate(),
         )
         # 802.1X is switched on last, once the options it uses are in place
         self.parsers = [

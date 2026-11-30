@@ -9,7 +9,7 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 """
-The Dot1x_global parser templates file. This contains
+The Dot1xGlobal parser templates file. This contains
 a list of parser definitions and associated functions that
 facilitates both facts gathering and native command generation for
 the given network resource.
@@ -22,9 +22,9 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.r
 )
 
 
-class Dot1x_globalTemplate(NetworkTemplate):
+class Dot1xGlobalTemplate(NetworkTemplate):
     def __init__(self, lines=None, module=None):
-        super(Dot1x_globalTemplate, self).__init__(lines=lines, tmplt=self, module=module)
+        super(Dot1xGlobalTemplate, self).__init__(lines=lines, tmplt=self, module=module)
 
     # fmt: off
     PARSERS = [
