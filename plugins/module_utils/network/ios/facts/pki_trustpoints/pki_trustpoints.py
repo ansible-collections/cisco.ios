@@ -23,21 +23,21 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common i
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.pki_trustpoints.pki_trustpoints import (
-    Pki_trustpointsArgs,
+    PkiTrustpointsArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.pki_trustpoints import (
-    Pki_trustpointsTemplate,
+    PkiTrustpointsTemplate,
     der_to_pem,
     normalize_fingerprint,
 )
 
 
-class Pki_trustpointsFacts(object):
+class PkiTrustpointsFacts(object):
     """The ios pki_trustpoints facts class"""
 
     def __init__(self, module, subspec="config", options="options"):
         self._module = module
-        self.argument_spec = Pki_trustpointsArgs.argument_spec
+        self.argument_spec = PkiTrustpointsArgs.argument_spec
 
     def get_pki_trustpoints_data(self, connection):
         return connection.get(
@@ -45,7 +45,7 @@ class Pki_trustpointsFacts(object):
         )
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for Pki_trustpoints network resource
+        """Populate the facts for PkiTrustpoints network resource
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -60,7 +60,7 @@ class Pki_trustpointsFacts(object):
             data = self.get_pki_trustpoints_data(connection)
 
         trustpoint_lines, chains = self._split(data)
-        parser = Pki_trustpointsTemplate(lines=trustpoint_lines, module=self._module)
+        parser = PkiTrustpointsTemplate(lines=trustpoint_lines, module=self._module)
         parsed = parser.parse()
 
         objs = []
@@ -110,8 +110,8 @@ class Pki_trustpointsFacts(object):
             elif mode == "trustpoint":
                 trustpoint_lines.append(line)
             elif mode == "chain":
-                current = Pki_trustpointsFacts._chain_line(line, chains[name], current)
-        Pki_trustpointsFacts._decode(chains)
+                current = PkiTrustpointsFacts._chain_line(line, chains[name], current)
+        PkiTrustpointsFacts._decode(chains)
         return trustpoint_lines, chains
 
     @staticmethod

@@ -29,7 +29,7 @@ The arg spec for the ios_pki_trustpoints module
 """
 
 
-class Pki_trustpointsArgs(object):  # pylint: disable=R0903
+class PkiTrustpointsArgs(object):  # pylint: disable=R0903
     """The arg spec for the ios_pki_trustpoints module"""
 
     argument_spec = {

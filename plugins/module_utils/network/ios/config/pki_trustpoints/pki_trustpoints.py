@@ -29,7 +29,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.facts 
     Facts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.pki_trustpoints import (
-    Pki_trustpointsTemplate,
+    PkiTrustpointsTemplate,
     der_to_pem,
     fingerprints,
     normalize_fingerprint,
@@ -53,18 +53,18 @@ OPTIONS = (
 ALWAYS_SET = ("enrollment", "revocation_check", "hash")
 
 
-class Pki_trustpoints(ResourceModule):
+class PkiTrustpoints(ResourceModule):
     """
     The ios_pki_trustpoints config class
     """
 
     def __init__(self, module):
-        super(Pki_trustpoints, self).__init__(
+        super(PkiTrustpoints, self).__init__(
             empty_fact_val=[],
             facts_module=Facts(module),
             module=module,
             resource="pki_trustpoints",
-            tmplt=Pki_trustpointsTemplate(),
+            tmplt=PkiTrustpointsTemplate(),
         )
         self.parsers = list(OPTIONS)
         self._certificates = {}

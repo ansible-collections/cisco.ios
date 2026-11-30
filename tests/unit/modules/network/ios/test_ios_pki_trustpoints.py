@@ -141,7 +141,7 @@ class TestIosPkiTrustpointsModule(TestIosModule):
 
         self.mock_execute_show_command = patch(
             "ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.pki_trustpoints.pki_trustpoints."
-            "Pki_trustpointsFacts.get_pki_trustpoints_data",
+            "PkiTrustpointsFacts.get_pki_trustpoints_data",
         )
         self.execute_show_command = self.mock_execute_show_command.start()
 

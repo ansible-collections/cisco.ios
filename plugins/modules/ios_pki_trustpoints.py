@@ -358,10 +358,10 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.u
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.pki_trustpoints.pki_trustpoints import (
-    Pki_trustpointsArgs,
+    PkiTrustpointsArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.config.pki_trustpoints.pki_trustpoints import (
-    Pki_trustpoints,
+    PkiTrustpoints,
 )
 
 
@@ -372,7 +372,7 @@ def main():
     :returns: the result form module invocation
     """
     module = AnsibleModule(
-        argument_spec=Pki_trustpointsArgs.argument_spec,
+        argument_spec=PkiTrustpointsArgs.argument_spec,
         mutually_exclusive=[["config", "running_config"]],
         required_if=[
             ["state", "merged", ["config"]],
@@ -384,7 +384,7 @@ def main():
         supports_check_mode=True,
     )
 
-    result = Pki_trustpoints(module).execute_module()
+    result = PkiTrustpoints(module).execute_module()
     emit_warnings(module, result)
     module.exit_json(**result)
 
