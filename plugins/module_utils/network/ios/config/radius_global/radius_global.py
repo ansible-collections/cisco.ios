@@ -131,7 +131,8 @@ class Radius_global(ResourceModule):
                 path = self._find_line_break(value)
                 if path:
                     self._fail_line_break(
-                        "global options", "%s.%s" % (option, path) if path else option
+                        "global options",
+                        "%s.%s" % (option, path) if path else option,
                     )
 
     def _fail_line_break(self, entry, path):
