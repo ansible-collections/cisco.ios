@@ -47,6 +47,7 @@ Parameters
                 </td>
                 <td>
                         <div>A list of tunnel interface configurations.</div>
+                        <div>Every interface can be listed only once (<code>Tu1</code> and <code>Tunnel1</code> are the same interface) and no value can contain a line break, the module fails otherwise.</div>
                 </td>
             </tr>
                                 <tr>

@@ -77,6 +77,7 @@ class Tunnel_interfaces(ResourceModule):
         """Generate configuration commands to send based on
         want, have and desired state.
         """
+        self._validate()
         wantd = self._by_name(self.want, check=True)
         haved = self._by_name(self.have)
 
@@ -94,6 +95,27 @@ class Tunnel_interfaces(ResourceModule):
         # keep the order of the task, it makes the commands deterministic
         for name, want in wantd.items():
             self._compare(want, haved.get(name, {}))
+
+    def _validate(self):
+        """Refuse a task that cannot be sent as it is written.
+
+        Every value ends up in the command stream, a line break in one of them would start a
+        new command, and an interface that is listed twice would silently drop the first entry.
+        """
+        seen = set()
+        for item in self.want or []:
+            name = normalize_interface(item["name"])
+            if name in seen:
+                self._module.fail_json(
+                    msg="%s is listed more than once, every interface can only be given once."
+                    % name,
+                )
+            seen.add(name)
+            for key, value in item.items():
+                if isinstance(value, str) and ("\n" in value or "\r" in value):
+                    self._module.fail_json(
+                        msg="%s: %s must be a single line, it contains a line break." % (name, key),
+                    )
 
     def _by_name(self, interfaces, check=False):
         result = {}

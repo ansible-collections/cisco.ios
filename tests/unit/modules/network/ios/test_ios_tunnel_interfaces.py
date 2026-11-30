@@ -216,6 +216,37 @@ class TestIosTunnelInterfacesModule(TestIosModule):
         )
         self.assertIn("gre_multipoint", result["msg"])
 
+    def test_ios_tunnel_interfaces_duplicate_interface_fails(self):
+        for state in ("merged", "replaced", "overridden", "deleted", "rendered"):
+            result = self._run(
+                "",
+                {
+                    "config": [
+                        {"name": "Tunnel1", "key": 1},
+                        {"name": "tunnel1", "key": 2},
+                    ],
+                    "state": state,
+                },
+                failed=True,
+            )
+            self.assertIn("more than once", result["msg"])
+            self.assertIn("Tunnel1", result["msg"])
+
+    def test_ios_tunnel_interfaces_line_break_fails(self):
+        for state in ("merged", "replaced", "overridden", "deleted", "rendered"):
+            for value in ("one\ntunnel key 9", "one\rtunnel key 9"):
+                result = self._run(
+                    "",
+                    {
+                        "config": [{"name": "Tunnel1", "source": value}],
+                        "state": state,
+                    },
+                    failed=True,
+                )
+                self.assertIn("Tunnel1", result["msg"])
+                self.assertIn("source", result["msg"])
+                self.assertIn("line break", result["msg"])
+
     def test_ios_tunnel_interfaces_only_tunnel_interfaces(self):
         result = self._run(
             "",
