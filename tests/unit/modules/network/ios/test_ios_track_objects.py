@@ -513,7 +513,7 @@ class TestIosTrackObjectsModule(TestIosModule):
             "",
             {
                 "config": [
-                    {"object_id": 2, "ip_route": {"prefix": "192.0.2.0/24", "vrf": "A\\nB"}}
+                    {"object_id": 2, "ip_route": {"prefix": "192.0.2.0/24", "vrf": "A\\nB"}},
                 ],
                 "state": "rendered",
             },
