@@ -24,6 +24,14 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.r
 
 _OPS = "operations"
 _OP_ID = "{{ operation_id }}"
+# the parts of the "ip sla schedule" line, all but the id are optional
+_SCHEDULE_ID = r"^ip\ssla\sschedule\s(?P<operation_id>\d+)"
+_SCHEDULE_LIFE = r"(\slife\s(?P<life>forever|\d+))?"
+_SCHEDULE_START = (
+    r"(\sstart-time\s(?P<start_time>now|pending|none|after\s\S+|\d\S*(\s[A-Za-z]+\s\d+)?))?"
+)
+_SCHEDULE_AGEOUT = r"(\sageout\s(?P<ageout>\d+))?"
+_SCHEDULE_RECURRING = r"(\s(?P<recurring>recurring))?$"
 
 
 def _option(name, regex, setval, value, remval=None):
@@ -67,13 +75,7 @@ class Ip_sla_globalTemplate(NetworkTemplate):
         {
             "name": "schedule",
             "getval": re.compile(
-                r"""^ip\ssla\sschedule\s(?P<operation_id>\d+)
-                    (\slife\s(?P<life>forever|\d+))?
-                    (\sstart-time\s(?P<start_time>now|pending|none|after\s\S+|\d\S*(\s[A-Za-z]+\s\d+)?))?
-                    (\sageout\s(?P<ageout>\d+))?
-                    (\s(?P<recurring>recurring))?
-                    $""",
-                re.VERBOSE,
+                _SCHEDULE_ID + _SCHEDULE_LIFE + _SCHEDULE_START + _SCHEDULE_AGEOUT + _SCHEDULE_RECURRING,
             ),
             "setval": "ip sla schedule {{ operation_id }}"
                       "{% if schedule.life is defined %} life {{ schedule.life }}{% endif %}"
@@ -185,7 +187,7 @@ class Ip_sla_globalTemplate(NetworkTemplate):
             # Last parser on purpose: any operation type line (one space indent) that the
             # parsers above did not accept, e.g. udp-jitter or "http get" with extra options.
             "name": "unsupported_type",
-            "getval": re.compile(r"^\s(?P<other>[a-z]\S*.*)$"),
+            "getval": re.compile(r"^\s(?P<other>[a-z].*)$"),
             "setval": "",
             "result": {_OPS: {_OP_ID: {"unsupported": True}}},
         },

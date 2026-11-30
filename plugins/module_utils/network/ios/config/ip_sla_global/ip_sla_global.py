@@ -93,15 +93,9 @@ class Ip_sla_global(ResourceModule):
         want = deepcopy(self.want) or {}
         have = deepcopy(self.have) or {}
         self._validate(want)
-        # "Gi1" in the task and "GigabitEthernet1" on the device are the same interface
         for ops in (want.get("operations", []), have.get("operations", [])):
             for op in ops:
-                icmp = op.get("icmp_echo")
-                if icmp and icmp.get("source_interface"):
-                    icmp["source_interface"] = normalize_interface(icmp["source_interface"])
-                # IOS does not print the default life of 3600 seconds
-                if op.get("schedule") and not op["schedule"].get("life"):
-                    op["schedule"]["life"] = "3600"
+                self._normalize_operation(op)
         wanted_ops = {op["operation_id"]: op for op in want.get("operations", [])}
         haved_ops = {op["operation_id"]: op for op in have.get("operations", [])}
 
@@ -121,6 +115,17 @@ class Ip_sla_global(ResourceModule):
         # keep the order of the task, it makes the commands deterministic
         for op_id, wop in wanted_ops.items():
             self._compare_operation(wop, haved_ops.get(op_id, {}))
+
+    @staticmethod
+    def _normalize_operation(op):
+        """Bring an operation of the task and of the device to the same form."""
+        # "Gi1" in the task and "GigabitEthernet1" on the device are the same interface
+        icmp = op.get("icmp_echo")
+        if icmp and icmp.get("source_interface"):
+            icmp["source_interface"] = normalize_interface(icmp["source_interface"])
+        # IOS does not print the default life of 3600 seconds
+        if op.get("schedule") and not op["schedule"].get("life"):
+            op["schedule"]["life"] = "3600"
 
     def _validate(self, want):
         """Refuse a task that cannot be sent as it is written.
@@ -191,18 +196,10 @@ class Ip_sla_global(ResourceModule):
         op_id = want["operation_id"]
         if self.state == "merged":
             want = self._merge_operation(want, have)
-        want_type, have_type = _op_type(want), _op_type(have)
         self._validate_schedule(want)
 
         begin = len(self.commands)
-        recreate = False
-        if have and have_type and (want_type or self.state != "merged"):
-            recreate = (
-                want_type != have_type
-                or self._type_line(want) != self._type_line(have)
-                or (self._raw_request(have) and not self._raw_request(want))
-            )
-        if recreate:
+        if self._needs_recreate(want, have):
             self.commands.append(self._tmplt.render(have, "operation_id", True))
             have = {"operation_id": op_id}
             begin = len(self.commands)
@@ -230,6 +227,17 @@ class Ip_sla_global(ResourceModule):
             )
             have_sched = None
         self._compare_schedule(want, have_sched)
+
+    def _needs_recreate(self, want, have):
+        """True when the operation has to be removed and created again."""
+        want_type, have_type = _op_type(want), _op_type(have)
+        if not (have and have_type and (want_type or self.state != "merged")):
+            return False
+        return bool(
+            want_type != have_type
+            or self._type_line(want) != self._type_line(have)
+            or (self._raw_request(have) and not self._raw_request(want)),
+        )
 
     def _validate_schedule(self, op):
         """IOS refuses to schedule an operation unless threshold <= timeout <= frequency.
