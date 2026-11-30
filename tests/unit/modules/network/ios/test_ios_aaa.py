@@ -824,7 +824,8 @@ class TestIosAaaModule(TestIosModule):
         )
         result = self.execute_module(failed=True)
         self.assertIn(
-            "dynamic_author.clients[0].server_key.key must be a single line", result["msg"]
+            "dynamic_author.clients[0].server_key.key must be a single line",
+            result["msg"],
         )
         self.assertNotIn("Secret123", result["msg"])
 
