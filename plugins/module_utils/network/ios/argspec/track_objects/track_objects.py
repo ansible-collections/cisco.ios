@@ -29,7 +29,7 @@ The arg spec for the ios_track_objects module
 """
 
 
-class Track_objectsArgs(object):  # pylint: disable=R0903
+class TrackObjectsArgs(object):  # pylint: disable=R0903
     """The arg spec for the ios_track_objects module"""
 
     argument_spec = {

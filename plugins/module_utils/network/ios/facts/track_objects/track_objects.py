@@ -22,25 +22,25 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common i
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.track_objects.track_objects import (
-    Track_objectsArgs,
+    TrackObjectsArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.track_objects import (
-    Track_objectsTemplate,
+    TrackObjectsTemplate,
 )
 
 
-class Track_objectsFacts(object):
+class TrackObjectsFacts(object):
     """The ios track facts class"""
 
     def __init__(self, module, subspec="config", options="options"):
         self._module = module
-        self.argument_spec = Track_objectsArgs.argument_spec
+        self.argument_spec = TrackObjectsArgs.argument_spec
 
     def get_track_objects_data(self, connection):
         return connection.get("show running-config | section ^track")
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for Track_objects network resource
+        """Populate the facts for TrackObjects network resource
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -54,7 +54,7 @@ class Track_objectsFacts(object):
         if not data:
             data = self.get_track_objects_data(connection)
 
-        track_parser = Track_objectsTemplate(lines=data.splitlines(), module=self._module)
+        track_parser = TrackObjectsTemplate(lines=data.splitlines(), module=self._module)
         parsed = track_parser.parse()
 
         unsupported = sorted(k for k, v in parsed.items() if v.get("unsupported"))

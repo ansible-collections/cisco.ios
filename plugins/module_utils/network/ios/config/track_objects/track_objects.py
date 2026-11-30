@@ -29,7 +29,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.facts 
     Facts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.track_objects import (
-    Track_objectsTemplate,
+    TrackObjectsTemplate,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.utils.utils import (
     normalize_interface,
@@ -47,18 +47,18 @@ def _type(obj):
     return None
 
 
-class Track_objects(ResourceModule):
+class TrackObjects(ResourceModule):
     """
     The ios_track_objects config class
     """
 
     def __init__(self, module):
-        super(Track_objects, self).__init__(
+        super(TrackObjects, self).__init__(
             empty_fact_val=[],
             facts_module=Facts(module),
             module=module,
             resource="track_objects",
-            tmplt=Track_objectsTemplate(),
+            tmplt=TrackObjectsTemplate(),
         )
 
     def execute_module(self):

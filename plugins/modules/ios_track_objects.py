@@ -384,10 +384,10 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.u
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.track_objects.track_objects import (
-    Track_objectsArgs,
+    TrackObjectsArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.config.track_objects.track_objects import (
-    Track_objects,
+    TrackObjects,
 )
 
 
@@ -398,7 +398,7 @@ def main():
     :returns: the result form module invocation
     """
     module = AnsibleModule(
-        argument_spec=Track_objectsArgs.argument_spec,
+        argument_spec=TrackObjectsArgs.argument_spec,
         mutually_exclusive=[["config", "running_config"]],
         required_if=[
             ["state", "merged", ["config"]],
@@ -410,7 +410,7 @@ def main():
         supports_check_mode=True,
     )
 
-    result = Track_objects(module).execute_module()
+    result = TrackObjects(module).execute_module()
     emit_warnings(module, result)
     module.exit_json(**result)
 

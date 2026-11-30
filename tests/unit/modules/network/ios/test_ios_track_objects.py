@@ -60,7 +60,7 @@ class TestIosTrackObjectsModule(TestIosModule):
 
         self.mock_execute_show_command = patch(
             "ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.track_objects.track_objects."
-            "Track_objectsFacts.get_track_objects_data",
+            "TrackObjectsFacts.get_track_objects_data",
         )
         self.execute_show_command = self.mock_execute_show_command.start()
 
