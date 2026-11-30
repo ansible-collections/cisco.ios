@@ -162,21 +162,25 @@ class Ip_sla_global(ResourceModule):
         return None
 
     def _deleted(self, want, have, wanted_ops, haved_ops):
+        """Remove the operations of the task, or everything when the task has no operation."""
         if wanted_ops:
-            for op_id in wanted_ops:
-                if op_id in haved_ops:
-                    self.commands.append(
-                        self._tmplt.render({"operation_id": op_id}, "operation_id", True),
-                    )
-            for parser in GLOBAL_PARSERS:
-                if want.get(parser) and have.get(parser):
-                    self.addcmd(have, parser, True)
-            return
-        for parser in GLOBAL_PARSERS:
+            removed = [op_id for op_id in wanted_ops if op_id in haved_ops]
+            globals_in_task = [p for p in GLOBAL_PARSERS if want.get(p)]
+        else:
+            removed = list(haved_ops)
+            globals_in_task = list(GLOBAL_PARSERS)
+        if not wanted_ops:
+            # the global options come first when everything is removed
+            self._remove_globals(have, globals_in_task)
+        for op_id in removed:
+            self.commands.append(self._tmplt.render({"operation_id": op_id}, "operation_id", True))
+        if wanted_ops:
+            self._remove_globals(have, globals_in_task)
+
+    def _remove_globals(self, have, parsers):
+        for parser in parsers:
             if have.get(parser):
                 self.addcmd(have, parser, True)
-        for op_id in haved_ops:
-            self.commands.append(self._tmplt.render({"operation_id": op_id}, "operation_id", True))
 
     def _compare_globals(self, want, have):
         wanted = {k: want.get(k) for k in GLOBAL_PARSERS}
@@ -204,15 +208,7 @@ class Ip_sla_global(ResourceModule):
             have = {"operation_id": op_id}
             begin = len(self.commands)
 
-        # operation type line, then the options below it; the raw request is a block of its own
-        for key in OP_TYPES:
-            self.compare(
-                parsers=[key],
-                want=self._without_raw_request(want),
-                have=self._without_raw_request(have),
-            )
-        self._compare_raw_request(want, have)
-        self.compare(parsers=list(OPTIONS), want=want, have=have)
+        self._compare_body(want, have)
 
         changed = len(self.commands) != begin
         if changed or not have:
@@ -227,6 +223,17 @@ class Ip_sla_global(ResourceModule):
             )
             have_sched = None
         self._compare_schedule(want, have_sched)
+
+    def _compare_body(self, want, have):
+        """The operation type line, then the options below it; the raw request is a block of its own."""
+        for key in OP_TYPES:
+            self.compare(
+                parsers=[key],
+                want=self._without_raw_request(want),
+                have=self._without_raw_request(have),
+            )
+        self._compare_raw_request(want, have)
+        self.compare(parsers=list(OPTIONS), want=want, have=have)
 
     def _needs_recreate(self, want, have):
         """True when the operation has to be removed and created again."""
