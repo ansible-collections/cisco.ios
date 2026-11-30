@@ -84,6 +84,7 @@ class Pki_trustpoints(ResourceModule):
         """Generate configuration commands to send based on
         want, have and desired state.
         """
+        self._validate(self.want or [])
         wantd = self._by_name(self.want)
         haved = self._by_name(self.have)
 
@@ -106,6 +107,47 @@ class Pki_trustpoints(ResourceModule):
 
         for name, want in wantd.items():
             self._compare(want, haved.get(name, {}))
+
+    def _validate(self, trustpoints):
+        """Refuse a task that cannot be sent as it is written.
+
+        Every value ends up in the command stream, a line break in one of them would start a
+        new command, and a trustpoint that is listed twice would silently drop the first entry.
+        ca_certificate is the only multi-line value: it is parsed as PEM, rebuilt from the DER
+        and pasted as a block by crypto pki authenticate, it never becomes part of a command.
+        """
+        names = [entry["name"] for entry in trustpoints]
+        duplicates = sorted({name for name in names if names.count(name) > 1})
+        if duplicates:
+            self._module.fail_json(
+                msg="The name of a trustpoint must be unique, it is listed more than once: %s."
+                % ", ".join(duplicates),
+            )
+        for entry in trustpoints:
+            path = self._find_line_break(entry)
+            if path:
+                self._module.fail_json(
+                    msg="Trustpoint %s: %s must be a single line, it contains a line break."
+                    % (entry["name"], path),
+                )
+
+    def _find_line_break(self, value, path=""):
+        """Return the name of the first option holding a line break, or None."""
+        if isinstance(value, str):
+            return path if "\n" in value or "\r" in value else None
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "ca_certificate":
+                    continue
+                found = self._find_line_break(item, "%s.%s" % (path, key) if path else key)
+                if found:
+                    return found
+        elif isinstance(value, list):
+            for item in value:
+                found = self._find_line_break(item, path)
+                if found:
+                    return found
+        return None
 
     @staticmethod
     def _by_name(trustpoints):

@@ -36,7 +36,10 @@ options:
     elements: dict
     suboptions:
       name:
-        description: Name of the trustpoint.
+        description:
+          - Name of the trustpoint.
+          - It must be unique in I(config), the module fails when a trustpoint is listed more than once.
+          - It must be a single line, the module fails when it contains a line break.
         type: str
         required: true
       enrollment:
@@ -72,19 +75,26 @@ options:
         description:
           - Fingerprint of the certificate of the CA, hexadecimal. Colons and spaces are ignored (C(fingerprint)).
           - IOS refuses to authenticate a CA certificate unless the trustpoint pins its fingerprint, it is required with I(ca_certificate).
+          - It must be a single line, the module fails when it contains a line break.
         type: str
       subject_name:
-        description: Subject name of the certificate of the device (C(subject-name)).
+        description:
+          - Subject name of the certificate of the device (C(subject-name)).
+          - It must be a single line, the module fails when it contains a line break.
         type: str
       subject_alt_name:
-        description: Subject alternative name of the certificate of the device (C(subject-alt-name)).
+        description:
+          - Subject alternative name of the certificate of the device (C(subject-alt-name)).
+          - It must be a single line, the module fails when it contains a line break.
         type: str
       rsakeypair:
         description: The RSA key pair of the trustpoint (C(rsakeypair)).
         type: dict
         suboptions:
           key_label:
-            description: Name of the key pair.
+            description:
+              - Name of the key pair.
+              - It must be a single line, the module fails when it contains a line break.
             type: str
             required: true
           size:
@@ -101,6 +111,7 @@ options:
           - It is never removed or replaced by this module, a trustpoint that holds another certificate of a CA is an error,
             remove the trustpoint first with state I(deleted).
           - It is returned by the state I(gathered) as it is in the configuration of the device.
+          - It is the only option that may contain line breaks, every other option must be a single line.
         type: str
   running_config:
     description:

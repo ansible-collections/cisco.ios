@@ -531,6 +531,65 @@ class TestIosPkiTrustpointsModule(TestIosModule):
             )
             self.assertEqual(result["commands"], [], state)
 
+    def test_ios_pki_trustpoints_duplicate_names_fail_in_every_state(self):
+        for state in ("merged", "replaced", "deleted", "rendered"):
+            result = self._run(
+                SLA,
+                {"config": [{"name": "WEB"}, {"name": "WEB", "hash": "sha256"}], "state": state},
+                failed=True,
+            )
+            self.assertIn("listed more than once: WEB", result["msg"], state)
+        self.connection.edit_config.assert_not_called()
+
+    def test_ios_pki_trustpoints_line_break_fails_in_every_state(self):
+        for state in ("merged", "replaced", "deleted", "rendered"):
+            for char in ("\n", "\r"):
+                result = self._run(
+                    SLA,
+                    {
+                        "config": [{"name": "WEB", "subject_name": "CN=a%sexit" % char}],
+                        "state": state,
+                    },
+                    failed=True,
+                )
+                self.assertIn("Trustpoint WEB: subject_name must be a single line", result["msg"])
+        self.connection.edit_config.assert_not_called()
+
+    def test_ios_pki_trustpoints_line_break_in_other_options_fails(self):
+        cases = (
+            ({"name": "WEB\nexit"}, "Trustpoint WEB\nexit: name"),
+            ({"name": "WEB", "fingerprint": "AA\nBB"}, "Trustpoint WEB: fingerprint"),
+            ({"name": "WEB", "subject_alt_name": "a\nb"}, "Trustpoint WEB: subject_alt_name"),
+            (
+                {"name": "WEB", "rsakeypair": {"key_label": "k\nb"}},
+                "Trustpoint WEB: rsakeypair.key_label",
+            ),
+            (
+                {"name": "WEB", "enrollment": {"type": "url", "url": "http://a\nb"}},
+                "Trustpoint WEB: enrollment.url",
+            ),
+        )
+        for entry, expected in cases:
+            result = self._run(SLA, {"config": [entry], "state": "merged"}, failed=True)
+            self.assertIn(expected, result["msg"])
+
+    def test_ios_pki_trustpoints_ca_certificate_may_have_line_breaks(self):
+        result = self._run(
+            SLA,
+            {
+                "config": [
+                    {
+                        "name": "LAB-CA",
+                        "enrollment": {"type": "terminal"},
+                        "fingerprint": _sha1(CA_A),
+                        "ca_certificate": CA_A,
+                    },
+                ],
+                "state": "merged",
+            },
+        )
+        self.assertIn("crypto pki authenticate LAB-CA", result["commands"])
+
     def test_ios_pki_trustpoints_deleted_needs_the_names(self):
         self._run(SLA, {"state": "deleted"}, failed=True)
 

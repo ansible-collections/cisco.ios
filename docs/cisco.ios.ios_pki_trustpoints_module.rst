@@ -66,6 +66,7 @@ Parameters
                         <div>Needs <em>enrollment.type=terminal</em> and a <em>fingerprint</em> that matches the certificate, SHA-1 or MD5.</div>
                         <div>It is never removed or replaced by this module, a trustpoint that holds another certificate of a CA is an error, remove the trustpoint first with state <em>deleted</em>.</div>
                         <div>It is returned by the state <em>gathered</em> as it is in the configuration of the device.</div>
+                        <div>It is the only option that may contain line breaks, every other option must be a single line.</div>
                 </td>
             </tr>
             <tr>
@@ -184,6 +185,7 @@ Parameters
                 <td>
                         <div>Fingerprint of the certificate of the CA, hexadecimal. Colons and spaces are ignored (<code>fingerprint</code>).</div>
                         <div>IOS refuses to authenticate a CA certificate unless the trustpoint pins its fingerprint, it is required with <em>ca_certificate</em>.</div>
+                        <div>It must be a single line, the module fails when it contains a line break.</div>
                 </td>
             </tr>
             <tr>
@@ -223,6 +225,8 @@ Parameters
                 </td>
                 <td>
                         <div>Name of the trustpoint.</div>
+                        <div>It must be unique in <em>config</em>, the module fails when a trustpoint is listed more than once.</div>
+                        <div>It must be a single line, the module fails when it contains a line break.</div>
                 </td>
             </tr>
             <tr>
@@ -279,6 +283,7 @@ Parameters
                 </td>
                 <td>
                         <div>Name of the key pair.</div>
+                        <div>It must be a single line, the module fails when it contains a line break.</div>
                 </td>
             </tr>
             <tr>
@@ -313,6 +318,7 @@ Parameters
                 </td>
                 <td>
                         <div>Subject alternative name of the certificate of the device (<code>subject-alt-name</code>).</div>
+                        <div>It must be a single line, the module fails when it contains a line break.</div>
                 </td>
             </tr>
             <tr>
@@ -329,6 +335,7 @@ Parameters
                 </td>
                 <td>
                         <div>Subject name of the certificate of the device (<code>subject-name</code>).</div>
+                        <div>It must be a single line, the module fails when it contains a line break.</div>
                 </td>
             </tr>
 
