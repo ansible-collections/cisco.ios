@@ -69,6 +69,11 @@ options:
           periodic:
             description: Reauthenticate the sessions periodically (C(authentication periodic)).
             type: bool
+          open:
+            description:
+              - Allow traffic on the port before it is authenticated (C(authentication open)).
+              - This is the open access the C(access-session open) and C(access-session host-mode ... open) commands of the IBNS 2.0 documentation stand for.
+            type: bool
           timer:
             description: Authentication timers.
             type: dict

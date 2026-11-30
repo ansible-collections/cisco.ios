@@ -41,6 +41,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.utils.utils 
 PARSERS = (
     "port_control",
     "periodic",
+    "open",
     "reauthenticate",
     "violation",
     "control_direction",

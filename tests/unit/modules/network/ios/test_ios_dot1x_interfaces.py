@@ -734,3 +734,46 @@ class TestIosDot1xInterfacesModule(TestIosModule):
                     self.assertIn("Gi1/0/1", result["msg"])
                 else:
                     self.assertIn(option.split(".")[-1], result["msg"])
+
+    def test_ios_dot1x_interfaces_open_access(self):
+        running = "interface GigabitEthernet1/0/1\n switchport mode access\n authentication open\n"
+        result = self._run(
+            running,
+            {"state": "gathered"},
+            changed=False,
+        )
+        self.assertEqual(
+            result["gathered"][0]["authentication"],
+            {"open": True},
+        )
+        result = self._run(
+            running,
+            {
+                "config": [{"name": "GigabitEthernet1/0/1", "authentication": {"open": True}}],
+                "state": "merged",
+            },
+            changed=False,
+        )
+        self.assertEqual(result["commands"], [])
+        result = self._run(
+            running,
+            {
+                "config": [{"name": "GigabitEthernet1/0/1", "authentication": {"open": False}}],
+                "state": "merged",
+            },
+        )
+        self.assertEqual(
+            result["commands"],
+            ["interface GigabitEthernet1/0/1", "no authentication open"],
+        )
+        result = self._run(
+            "interface GigabitEthernet1/0/1\n switchport mode access\n",
+            {
+                "config": [{"name": "GigabitEthernet1/0/1", "authentication": {"open": True}}],
+                "state": "merged",
+            },
+        )
+        self.assertEqual(
+            result["commands"],
+            ["interface GigabitEthernet1/0/1", "authentication open"],
+        )

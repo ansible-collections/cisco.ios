@@ -68,6 +68,7 @@ class Dot1xInterfacesArgs(object):  # pylint: disable=R0903
                             "type": "str",
                         },
                         "periodic": {"type": "bool"},
+                        "open": {"type": "bool"},
                         "timer": {
                             "type": "dict",
                             "options": {

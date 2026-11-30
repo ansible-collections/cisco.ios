@@ -130,6 +130,13 @@ class Dot1xInterfacesTemplate(NetworkTemplate):
             "result": {_NAME: {_AUTH: {"periodic": True}}},
         },
         {
+            "name": "open",
+            "getval": re.compile(r"^\s+authentication\sopen\s*$"),
+            "setval": "authentication open",
+            "compval": "authentication.open",
+            "result": {_NAME: {_AUTH: {"open": True}}},
+        },
+        {
             "name": "reauthenticate",
             "getval": re.compile(r"^\s+authentication\stimer\sreauthenticate\s(?:(?P<server>server)|(?P<seconds>\d+))\s*$"),
             "setval": _reauthenticate,
