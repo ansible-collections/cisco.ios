@@ -32,7 +32,9 @@ options:
     elements: dict
     suboptions:
       name:
-        description: Full name of the interface, for example C(GigabitEthernet1/0/1). C(Gi1/0/1) is accepted too. The module fails when the same interface (short or full name) is listed more than once.
+        description:
+          - Full name of the interface, for example C(GigabitEthernet1/0/1). C(Gi1/0/1) is accepted too.
+          - The module fails when the same interface (short or full name) is listed more than once.
         type: str
         required: true
       mab:

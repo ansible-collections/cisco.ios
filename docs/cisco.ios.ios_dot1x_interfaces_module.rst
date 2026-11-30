@@ -712,7 +712,8 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Full name of the interface, for example <code>GigabitEthernet1/0/1</code>. <code>Gi1/0/1</code> is accepted too. The module fails when the same interface (short or full name) is listed more than once.</div>
+                        <div>Full name of the interface, for example <code>GigabitEthernet1/0/1</code>. <code>Gi1/0/1</code> is accepted too.</div>
+                        <div>The module fails when the same interface (short or full name) is listed more than once.</div>
                 </td>
             </tr>
 

@@ -733,7 +733,7 @@ class TestIosDot1xInterfacesModule(TestIosModule):
                     self.assertIn("name must be a single line", result["msg"])
                     self.assertIn("Gi1/0/1", result["msg"])
                 else:
-                    self.assertIn(option.split(".")[-1], result["msg"])
+                    self.assertIn(option.rsplit(".", maxsplit=1)[-1], result["msg"])
 
     def test_ios_dot1x_interfaces_open_access(self):
         running = "interface GigabitEthernet1/0/1\n switchport mode access\n authentication open\n"
