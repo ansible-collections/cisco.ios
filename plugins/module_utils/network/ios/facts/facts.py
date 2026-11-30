@@ -36,7 +36,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.bgp_gl
     Bgp_globalFacts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.dot1x_interfaces.dot1x_interfaces import (
-    Dot1x_interfacesFacts,
+    Dot1xInterfacesFacts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.evpn_ethernet.evpn_ethernet import (
     Evpn_ethernetFacts,
@@ -182,7 +182,7 @@ FACT_RESOURCE_SUBSETS = dict(
     flow_monitor_global=Flow_monitor_globalFacts,
     flow_monitor_interfaces=Flow_monitor_interfacesFacts,
     monitor_sessions=Monitor_sessionsFacts,
-    dot1x_interfaces=Dot1x_interfacesFacts,
+    dot1x_interfaces=Dot1xInterfacesFacts,
 )
 
 

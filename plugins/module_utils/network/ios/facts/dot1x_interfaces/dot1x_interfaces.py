@@ -20,25 +20,25 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common i
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.dot1x_interfaces.dot1x_interfaces import (
-    Dot1x_interfacesArgs,
+    Dot1xInterfacesArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.dot1x_interfaces import (
-    Dot1x_interfacesTemplate,
+    Dot1xInterfacesTemplate,
 )
 
 
-class Dot1x_interfacesFacts(object):
+class Dot1xInterfacesFacts(object):
     """The ios dot1x_interfaces facts class"""
 
     def __init__(self, module, subspec="config", options="options"):
         self._module = module
-        self.argument_spec = Dot1x_interfacesArgs.argument_spec
+        self.argument_spec = Dot1xInterfacesArgs.argument_spec
 
     def get_dot1x_interfaces_data(self, connection):
         return connection.get("show running-config | section ^interface")
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for Dot1x_interfaces network resource
+        """Populate the facts for Dot1xInterfaces network resource
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -56,7 +56,7 @@ class Dot1x_interfacesFacts(object):
         # An access switch has more than a thousand interfaces. The parser merges every line into the
         # result it has so far, which is quadratic for one big result: parse the interfaces one by one.
         for block in self._interface_blocks(data):
-            parsed = Dot1x_interfacesTemplate(lines=block, module=self._module).parse()
+            parsed = Dot1xInterfacesTemplate(lines=block, module=self._module).parse()
             for entry in parsed.values():
                 # an interface without 802.1X or MAB options is not part of this resource
                 if len(entry) > 1:
@@ -65,7 +65,7 @@ class Dot1x_interfacesFacts(object):
         ansible_facts["ansible_network_resources"].pop("dot1x_interfaces", None)
 
         params = utils.remove_empties(
-            Dot1x_interfacesTemplate(module=self._module).validate_config(
+            Dot1xInterfacesTemplate(module=self._module).validate_config(
                 self.argument_spec,
                 {"config": objs},
                 redact=True,

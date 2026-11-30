@@ -444,10 +444,10 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.u
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.dot1x_interfaces.dot1x_interfaces import (
-    Dot1x_interfacesArgs,
+    Dot1xInterfacesArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.config.dot1x_interfaces.dot1x_interfaces import (
-    Dot1x_interfaces,
+    Dot1xInterfaces,
 )
 
 
@@ -458,7 +458,7 @@ def main():
     :returns: the result form module invocation
     """
     module = AnsibleModule(
-        argument_spec=Dot1x_interfacesArgs.argument_spec,
+        argument_spec=Dot1xInterfacesArgs.argument_spec,
         mutually_exclusive=[["config", "running_config"]],
         required_if=[
             ["state", "merged", ["config"]],
@@ -470,7 +470,7 @@ def main():
         supports_check_mode=True,
     )
 
-    result = Dot1x_interfaces(module).execute_module()
+    result = Dot1xInterfaces(module).execute_module()
     emit_warnings(module, result)
     module.exit_json(**result)
 

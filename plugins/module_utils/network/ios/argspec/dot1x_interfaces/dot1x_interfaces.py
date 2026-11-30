@@ -28,7 +28,7 @@ The arg spec for the ios_dot1x_interfaces module
 """
 
 
-class Dot1x_interfacesArgs(object):  # pylint: disable=R0903
+class Dot1xInterfacesArgs(object):  # pylint: disable=R0903
     """The arg spec for the ios_dot1x_interfaces module"""
 
     argument_spec = {

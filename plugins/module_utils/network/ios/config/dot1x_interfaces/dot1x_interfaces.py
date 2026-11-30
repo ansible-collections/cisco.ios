@@ -29,7 +29,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.facts 
     Facts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.dot1x_interfaces import (
-    Dot1x_interfacesTemplate,
+    Dot1xInterfacesTemplate,
     server_dead_lines,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.utils.utils import (
@@ -135,18 +135,18 @@ def _no_response_problem(no_response):
     return None
 
 
-class Dot1x_interfaces(ResourceModule):
+class Dot1xInterfaces(ResourceModule):
     """
     The ios_dot1x_interfaces config class
     """
 
     def __init__(self, module):
-        super(Dot1x_interfaces, self).__init__(
+        super(Dot1xInterfaces, self).__init__(
             empty_fact_val=[],
             facts_module=Facts(module),
             module=module,
             resource="dot1x_interfaces",
-            tmplt=Dot1x_interfacesTemplate(),
+            tmplt=Dot1xInterfacesTemplate(),
         )
 
     def execute_module(self):
@@ -264,7 +264,7 @@ class Dot1x_interfaces(ResourceModule):
         """Leverages the base class `compare()` method and
         populates the list of commands to be run by comparing
         the `want` and `have` data with the `parsers` defined
-        for the Dot1x_interfaces network resource.
+        for the Dot1xInterfaces network resource.
         """
         begin = len(self.commands)
 

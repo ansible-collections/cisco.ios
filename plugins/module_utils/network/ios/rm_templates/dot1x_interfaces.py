@@ -9,7 +9,7 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 """
-The Dot1x_interfaces parser templates file. This contains
+The Dot1xInterfaces parser templates file. This contains
 a list of parser definitions and associated functions that
 facilitates both facts gathering and native command generation for
 the given network resource.
@@ -75,9 +75,9 @@ def _event_server_dead(data):
     return server_dead_lines(data["authentication"]["event"]["server_dead"])
 
 
-class Dot1x_interfacesTemplate(NetworkTemplate):
+class Dot1xInterfacesTemplate(NetworkTemplate):
     def __init__(self, lines=None, module=None):
-        super(Dot1x_interfacesTemplate, self).__init__(lines=lines, tmplt=self, module=module)
+        super(Dot1xInterfacesTemplate, self).__init__(lines=lines, tmplt=self, module=module)
 
     # fmt: off
     PARSERS = [

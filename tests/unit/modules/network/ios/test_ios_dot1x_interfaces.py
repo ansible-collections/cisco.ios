@@ -129,7 +129,7 @@ class TestIosDot1xInterfacesModule(TestIosModule):
 
         self.mock_execute_show_command = patch(
             "ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.dot1x_interfaces.dot1x_interfaces."
-            "Dot1x_interfacesFacts.get_dot1x_interfaces_data",
+            "Dot1xInterfacesFacts.get_dot1x_interfaces_data",
         )
         self.execute_show_command = self.mock_execute_show_command.start()
 
