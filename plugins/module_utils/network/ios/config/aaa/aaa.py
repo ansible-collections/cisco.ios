@@ -118,6 +118,7 @@ class Aaa(ResourceModule):
         """Generate configuration commands to send based on
         want, have and desired state.
         """
+        self._validate(self.want or {})
         want = self._prepare(self.want)
         have = self._prepare(self.have)
         self._align_source_interfaces(want["groups"], have["groups"])
@@ -132,6 +133,65 @@ class Aaa(ResourceModule):
             self._compare_lists(want, have, removals)
         # what is removed goes last: lists before the groups they use, then the clients
         self.commands.extend(removals)
+
+    def _validate(self, config):
+        """Refuse a task that cannot be sent as it is written.
+
+        Every value ends up in the command stream, a line break in one of them would start a
+        new command, and an entry that is listed twice would silently replace the first one.
+        The messages name the option, never the value: it may be a key.
+        """
+        for section, kinds in LISTS:
+            for kind in kinds:
+                entries = (config.get(section) or {}).get(kind) or []
+                self._check_unique(
+                    "aaa %s %s" % (section, kind),
+                    entries,
+                    lambda e, k=kind: (e.get("level") if k == "commands" else None, e.get("name")),
+                    "name" if kind != "commands" else "level and name",
+                )
+        self._check_unique(
+            "group_servers",
+            config.get("group_servers") or [],
+            lambda e: (e.get("type"), e.get("name")),
+            "type and name",
+        )
+        clients = (config.get("dynamic_author") or {}).get("clients") or []
+        self._check_unique("dynamic_author clients", clients, lambda e: e.get("address"), "address")
+        path = self._find_line_break(config)
+        if path:
+            self._module.fail_json(
+                msg="%s must be a single line, it contains a line break." % path,
+            )
+
+    def _check_unique(self, label, entries, key, option):
+        seen = set()
+        for entry in entries:
+            ident = key(entry)
+            if ident in seen:
+                self._module.fail_json(
+                    msg="%s: the %s must be unique, an entry is listed more than once."
+                    % (label, option),
+                )
+            seen.add(ident)
+
+    def _find_line_break(self, value, path=""):
+        """Return the path of the first option holding a line break, or None."""
+        if isinstance(value, str):
+            return path if "\n" in value or "\r" in value else None
+        if isinstance(value, dict):
+            items = [(key, item) for key, item in value.items()]
+            fmt = "%s.%s" if path else "%s%s"
+            items = [(fmt % (path, key), item) for key, item in items]
+        elif isinstance(value, (list, tuple)):
+            items = [("%s[%d]" % (path, index), item) for index, item in enumerate(value)]
+        else:
+            return None
+        for sub, item in items:
+            found = self._find_line_break(item, sub)
+            if found:
+                return found
+        return None
 
     def _compare_scalars(self, want, have):
         """new_model, session_id and the flags are only changed when they are in the task."""

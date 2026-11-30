@@ -43,7 +43,7 @@ options:
         type: dict
         suboptions:
           login:
-            description: Method lists of C(aaa authentication login).
+            description: Method lists of C(aaa authentication login). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -57,7 +57,7 @@ options:
                 type: list
                 elements: str
           enable:
-            description: Method lists of C(aaa authentication enable).
+            description: Method lists of C(aaa authentication enable). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -71,7 +71,7 @@ options:
                 type: list
                 elements: str
           dot1x:
-            description: Method lists of C(aaa authentication dot1x).
+            description: Method lists of C(aaa authentication dot1x). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -89,7 +89,7 @@ options:
         type: dict
         suboptions:
           exec:
-            description: Method lists of C(aaa authorization exec).
+            description: Method lists of C(aaa authorization exec). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -103,7 +103,7 @@ options:
                 type: list
                 elements: str
           network:
-            description: Method lists of C(aaa authorization network).
+            description: Method lists of C(aaa authorization network). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -117,7 +117,7 @@ options:
                 type: list
                 elements: str
           commands:
-            description: Method lists of C(aaa authorization commands).
+            description: Method lists of C(aaa authorization commands). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -145,7 +145,7 @@ options:
         type: dict
         suboptions:
           exec:
-            description: Method lists of C(aaa accounting exec).
+            description: Method lists of C(aaa accounting exec). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -163,7 +163,7 @@ options:
                 type: list
                 elements: str
           system:
-            description: Method lists of C(aaa accounting system).
+            description: Method lists of C(aaa accounting system). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -181,7 +181,7 @@ options:
                 type: list
                 elements: str
           dot1x:
-            description: Method lists of C(aaa accounting dot1x).
+            description: Method lists of C(aaa accounting dot1x). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -199,7 +199,7 @@ options:
                 type: list
                 elements: str
           network:
-            description: Method lists of C(aaa accounting network).
+            description: Method lists of C(aaa accounting network). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -217,7 +217,7 @@ options:
                 type: list
                 elements: str
           identity:
-            description: Method lists of C(aaa accounting identity).
+            description: Method lists of C(aaa accounting identity). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -235,7 +235,7 @@ options:
                 type: list
                 elements: str
           commands:
-            description: Method lists of C(aaa accounting commands).
+            description: Method lists of C(aaa accounting commands). The names must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:
@@ -257,7 +257,7 @@ options:
                 type: list
                 elements: str
       group_servers:
-        description: Server groups (C(aaa group server)).
+        description: Server groups (C(aaa group server)). The type and name pairs must be unique and no value may contain a line break.
         type: list
         elements: dict
         suboptions:
@@ -288,7 +288,7 @@ options:
         type: dict
         suboptions:
           clients:
-            description: The clients that may send change of authorization requests.
+            description: The clients that may send change of authorization requests. The addresses must be unique and no value may contain a line break.
             type: list
             elements: dict
             suboptions:

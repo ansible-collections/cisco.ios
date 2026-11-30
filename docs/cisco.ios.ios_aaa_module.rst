@@ -79,7 +79,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa accounting commands</code>.</div>
+                        <div>Method lists of <code>aaa accounting commands</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -178,7 +178,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa accounting dot1x</code>.</div>
+                        <div>Method lists of <code>aaa accounting dot1x</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -258,7 +258,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa accounting exec</code>.</div>
+                        <div>Method lists of <code>aaa accounting exec</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -338,7 +338,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa accounting identity</code>.</div>
+                        <div>Method lists of <code>aaa accounting identity</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -418,7 +418,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa accounting network</code>.</div>
+                        <div>Method lists of <code>aaa accounting network</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -498,7 +498,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa accounting system</code>.</div>
+                        <div>Method lists of <code>aaa accounting system</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -595,7 +595,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa authentication dot1x</code>.</div>
+                        <div>Method lists of <code>aaa authentication dot1x</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -652,7 +652,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa authentication enable</code>.</div>
+                        <div>Method lists of <code>aaa authentication enable</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -709,7 +709,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa authentication login</code>.</div>
+                        <div>Method lists of <code>aaa authentication login</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -783,7 +783,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa authorization commands</code>.</div>
+                        <div>Method lists of <code>aaa authorization commands</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -901,7 +901,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa authorization exec</code>.</div>
+                        <div>Method lists of <code>aaa authorization exec</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -958,7 +958,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Method lists of <code>aaa authorization network</code>.</div>
+                        <div>Method lists of <code>aaa authorization network</code>. The names must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -1032,7 +1032,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>The clients that may send change of authorization requests.</div>
+                        <div>The clients that may send change of authorization requests. The addresses must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -1152,7 +1152,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Server groups (<code>aaa group server</code>).</div>
+                        <div>Server groups (<code>aaa group server</code>). The type and name pairs must be unique and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>

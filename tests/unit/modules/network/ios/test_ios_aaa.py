@@ -699,3 +699,145 @@ class TestIosAaaModule(TestIosModule):
             result["parsed"]["group_servers"],
             [{"type": "radius", "name": "ISE-RAD", "servers": ["ISE-RAD-PRI"]}],
         )
+
+    # ------------------------------------------------------------------ unique keys and line breaks
+    def test_ios_aaa_duplicate_method_list_name_fails(self):
+        for state in ("merged", "rendered", "deleted"):
+            set_module_args(
+                {
+                    "config": {
+                        "authentication": {
+                            "login": [
+                                {"name": "default", "methods": ["local"]},
+                                {"name": "default", "methods": ["group ISE-TAC"]},
+                            ],
+                        },
+                    },
+                    "state": state,
+                },
+            )
+            result = self.execute_module(failed=True)
+            self.assertIn("aaa authentication login: the name must be unique", result["msg"])
+
+    def test_ios_aaa_same_name_under_different_types_is_accepted(self):
+        set_module_args(
+            {
+                "config": {
+                    "authentication": {"login": [{"name": "default", "methods": ["local"]}]},
+                    "authorization": {
+                        "exec": [{"name": "default", "methods": ["local"]}],
+                        "commands": [
+                            {"level": 1, "name": "default", "methods": ["local"]},
+                            {"level": 15, "name": "default", "methods": ["local"]},
+                        ],
+                    },
+                },
+                "state": "rendered",
+            },
+        )
+        result = self.execute_module(changed=False)
+        self.assertEqual(len(result["rendered"]), 4)
+
+    def test_ios_aaa_duplicate_commands_level_and_name_fails(self):
+        set_module_args(
+            {
+                "config": {
+                    "accounting": {
+                        "commands": [
+                            {
+                                "level": 15,
+                                "name": "default",
+                                "record": "start-stop",
+                                "methods": ["group ISE-TAC"],
+                            },
+                            {"level": 15, "name": "default", "record": "none"},
+                        ],
+                    },
+                },
+                "state": "merged",
+            },
+        )
+        result = self.execute_module(failed=True)
+        self.assertIn("aaa accounting commands: the level and name must be unique", result["msg"])
+
+    def test_ios_aaa_duplicate_group_server_and_client_fail(self):
+        set_module_args(
+            {
+                "config": {
+                    "group_servers": [
+                        {"type": "radius", "name": "ISE-RAD"},
+                        {"type": "radius", "name": "ISE-RAD"},
+                    ],
+                },
+                "state": "merged",
+            },
+        )
+        result = self.execute_module(failed=True)
+        self.assertIn("group_servers: the type and name must be unique", result["msg"])
+        set_module_args(
+            {
+                "config": {
+                    "dynamic_author": {
+                        "clients": [{"address": "192.0.2.10"}, {"address": "192.0.2.10"}],
+                    },
+                },
+                "state": "merged",
+            },
+        )
+        result = self.execute_module(failed=True)
+        self.assertIn("dynamic_author clients: the address must be unique", result["msg"])
+
+    def test_ios_aaa_line_break_in_a_value_fails(self):
+        for state in ("merged", "rendered", "deleted"):
+            for value in ("local\nexit", "local\rexit"):
+                set_module_args(
+                    {
+                        "config": {
+                            "authentication": {
+                                "login": [{"name": "default", "methods": ["group X", value]}],
+                            },
+                        },
+                        "state": state,
+                    },
+                )
+                result = self.execute_module(failed=True)
+                self.assertIn(
+                    "authentication.login[0].methods[1] must be a single line",
+                    result["msg"],
+                )
+
+    def test_ios_aaa_line_break_in_a_client_key_fails_without_echoing_it(self):
+        set_module_args(
+            {
+                "config": {
+                    "dynamic_author": {
+                        "clients": [
+                            {
+                                "address": "192.0.2.10",
+                                "server_key": {"key": "Secret123\nexit"},
+                            },
+                        ],
+                    },
+                },
+                "state": "rendered",
+            },
+        )
+        result = self.execute_module(failed=True)
+        self.assertIn(
+            "dynamic_author.clients[0].server_key.key must be a single line", result["msg"]
+        )
+        self.assertNotIn("Secret123", result["msg"])
+
+    def test_ios_aaa_line_break_in_a_group_server_name_fails(self):
+        set_module_args(
+            {
+                "config": {
+                    "group_servers": [
+                        {"type": "radius", "name": "ISE-RAD", "servers": ["A", "B\nexit"]},
+                    ],
+                },
+                "state": "merged",
+            },
+        )
+        result = self.execute_module(failed=True)
+        self.assertIn("group_servers[0].servers[1] must be a single line", result["msg"])
