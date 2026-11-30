@@ -188,7 +188,7 @@ class Aaa(ResourceModule):
         if isinstance(value, str):
             return path if "\n" in value or "\r" in value else None
         if isinstance(value, dict):
-            items = [(key, item) for key, item in value.items()]
+            items = list(value.items())
             fmt = "%s.%s" if path else "%s%s"
             items = [(fmt % (path, key), item) for key, item in items]
         elif isinstance(value, (list, tuple)):
