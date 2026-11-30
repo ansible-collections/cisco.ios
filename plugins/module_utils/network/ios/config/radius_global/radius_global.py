@@ -113,6 +113,10 @@ class Radius_global(ResourceModule):
         new command, and an entry that is listed twice would silently drop the first one.
         Secret values are never part of the messages.
         """
+        self._check_unique(want)
+        self._check_line_breaks(want)
+
+    def _check_unique(self, want):
         for option, key in (("servers", "name"), ("attributes", "number")):
             keys = [item[key] for item in (want or {}).get(option) or []]
             duplicates = sorted({k for k in keys if keys.count(k) > 1}, key=str)
@@ -121,6 +125,8 @@ class Radius_global(ResourceModule):
                     msg="%s of %s must be unique, it is listed more than once: %s."
                     % (key, option, ", ".join(str(k) for k in duplicates)),
                 )
+
+    def _check_line_breaks(self, want):
         for option, value in (want or {}).items():
             if isinstance(value, list):
                 for index, item in enumerate(value):
@@ -130,9 +136,7 @@ class Radius_global(ResourceModule):
             else:
                 path = self._find_line_break(value)
                 if path:
-                    self._fail_line_break(
-                        "global options", "%s.%s" % (option, path) if path else option
-                    )
+                    self._fail_line_break("global options", "%s.%s" % (option, path))
 
     def _fail_line_break(self, entry, path):
         self._module.fail_json(
@@ -267,30 +271,34 @@ class Radius_global(ResourceModule):
         have = have or {}
         want = dict(want)
         if self.state == "merged" and have:
-            # what the task does not say stays as on the device, a family of the task replaces the other one
-            families = [family for family in ("ipv4", "ipv6") if want.get(family)]
-            family = families[0] if families else ("ipv4" if have.get("ipv4") else "ipv6")
-            merged = {key: value for key, value in have.items() if key in PORT_DEFAULTS}
-            merged[family] = want.get(family) or have.get(family)
-            merged.update(
-                {
-                    key: value
-                    for key, value in want.items()
-                    if key in PORT_DEFAULTS and value is not None
-                },
-            )
-            want = merged
-
-        def effective(address):
-            return {
-                "ipv4": self._host((address or {}).get("ipv4")),
-                "ipv6": self._host((address or {}).get("ipv6")),
-                "auth_port": (address or {}).get("auth_port", PORT_DEFAULTS["auth_port"]),
-                "acct_port": (address or {}).get("acct_port", PORT_DEFAULTS["acct_port"]),
-            }
-
-        if effective(want) != effective(have):
+            want = self._merge_address(want, have)
+        if self._effective_address(want) != self._effective_address(have):
             self.addcmd({"address": want}, "server_address", False)
+
+    @staticmethod
+    def _merge_address(want, have):
+        # what the task does not say stays as on the device, a family of the task replaces the other one
+        families = [family for family in ("ipv4", "ipv6") if want.get(family)]
+        family = families[0] if families else ("ipv4" if have.get("ipv4") else "ipv6")
+        merged = {key: value for key, value in have.items() if key in PORT_DEFAULTS}
+        merged[family] = want.get(family) or have.get(family)
+        merged.update(
+            {
+                key: value
+                for key, value in want.items()
+                if key in PORT_DEFAULTS and value is not None
+            },
+        )
+        return merged
+
+    def _effective_address(self, address):
+        address = address or {}
+        return {
+            "ipv4": self._host(address.get("ipv4")),
+            "ipv6": self._host(address.get("ipv6")),
+            "auth_port": address.get("auth_port", PORT_DEFAULTS["auth_port"]),
+            "acct_port": address.get("acct_port", PORT_DEFAULTS["acct_port"]),
+        }
 
     @staticmethod
     def _host(host):
@@ -320,18 +328,21 @@ class Radius_global(ResourceModule):
         everything = not (
             wservers or wattrs or any(want.get(key) is not None for key in GLOBAL_KEYS)
         )
-        if everything:
-            for name in hservers:
-                self.addcmd({"name": name}, "server", True)
-        else:
-            for name in wservers:
-                if name in hservers:
-                    self.addcmd({"name": name}, "server", True)
-        named = {key: None for key in GLOBAL_KEYS}
+        self._delete_servers(everything, wservers, hservers)
         if everything:
             reset_keys = GLOBAL_KEYS
         else:
             reset_keys = [key for key in GLOBAL_KEYS if want.get(key) is not None]
+        self._reset_globals(reset_keys, have)
+        self._delete_attributes(hattrs if everything else wattrs, hattrs)
+
+    def _delete_servers(self, everything, wservers, hservers):
+        for name in hservers if everything else wservers:
+            if name in hservers:
+                self.addcmd({"name": name}, "server", True)
+
+    def _reset_globals(self, reset_keys, have):
+        named = {key: None for key in GLOBAL_KEYS}
         for key in SCALAR_DEFAULTS:
             if key in reset_keys:
                 self._compare_scalar(key, named, have)
@@ -340,7 +351,9 @@ class Radius_global(ResourceModule):
         for key in ("load_balance", "source_interface"):
             if key in reset_keys and have.get(key):
                 self.addcmd(have, key, True)
-        for number in (hattrs if everything else wattrs):
+
+    def _delete_attributes(self, numbers, hattrs):
+        for number in numbers:
             if number in hattrs:
                 for option in ATTRIBUTE_OPTIONS:
                     if hattrs[number].get(option):
