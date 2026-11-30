@@ -62,7 +62,7 @@ class TestIosTunnelInterfacesModule(TestIosModule):
 
         self.mock_execute_show_command = patch(
             "ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.tunnel_interfaces.tunnel_interfaces."
-            "Tunnel_interfacesFacts.get_tunnel_interfaces_data",
+            "TunnelInterfacesFacts.get_tunnel_interfaces_data",
         )
         self.execute_show_command = self.mock_execute_show_command.start()
 

@@ -9,7 +9,7 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 """
-The Tunnel_interfaces parser templates file. This contains
+The TunnelInterfaces parser templates file. This contains
 a list of parser definitions and associated functions that
 facilitates both facts gathering and native command generation for
 the given network resource.
@@ -43,9 +43,9 @@ def _option(name, regex, setval, value, remval=None):
     return parser
 
 
-class Tunnel_interfacesTemplate(NetworkTemplate):
+class TunnelInterfacesTemplate(NetworkTemplate):
     def __init__(self, lines=None, module=None):
-        super(Tunnel_interfacesTemplate, self).__init__(lines=lines, tmplt=self, module=module)
+        super(TunnelInterfacesTemplate, self).__init__(lines=lines, tmplt=self, module=module)
 
     # fmt: off
     PARSERS = [

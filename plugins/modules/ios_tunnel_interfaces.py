@@ -374,10 +374,10 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.u
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.tunnel_interfaces.tunnel_interfaces import (
-    Tunnel_interfacesArgs,
+    TunnelInterfacesArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.config.tunnel_interfaces.tunnel_interfaces import (
-    Tunnel_interfaces,
+    TunnelInterfaces,
 )
 
 
@@ -388,7 +388,7 @@ def main():
     :returns: the result form module invocation
     """
     module = AnsibleModule(
-        argument_spec=Tunnel_interfacesArgs.argument_spec,
+        argument_spec=TunnelInterfacesArgs.argument_spec,
         mutually_exclusive=[["config", "running_config"]],
         required_if=[
             ["state", "merged", ["config"]],
@@ -400,7 +400,7 @@ def main():
         supports_check_mode=True,
     )
 
-    result = Tunnel_interfaces(module).execute_module()
+    result = TunnelInterfaces(module).execute_module()
     emit_warnings(module, result)
     module.exit_json(**result)
 

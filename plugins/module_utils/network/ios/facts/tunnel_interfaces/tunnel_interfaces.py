@@ -20,25 +20,25 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common i
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.tunnel_interfaces.tunnel_interfaces import (
-    Tunnel_interfacesArgs,
+    TunnelInterfacesArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.tunnel_interfaces import (
-    Tunnel_interfacesTemplate,
+    TunnelInterfacesTemplate,
 )
 
 
-class Tunnel_interfacesFacts(object):
+class TunnelInterfacesFacts(object):
     """The ios tunnel_interfaces facts class"""
 
     def __init__(self, module, subspec="config", options="options"):
         self._module = module
-        self.argument_spec = Tunnel_interfacesArgs.argument_spec
+        self.argument_spec = TunnelInterfacesArgs.argument_spec
 
     def get_tunnel_interfaces_data(self, connection):
         return connection.get("show running-config | section ^interface Tunnel")
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for Tunnel_interfaces network resource
+        """Populate the facts for TunnelInterfaces network resource
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -52,7 +52,7 @@ class Tunnel_interfacesFacts(object):
         if not data:
             data = self.get_tunnel_interfaces_data(connection)
 
-        tunnel_parser = Tunnel_interfacesTemplate(lines=data.splitlines(), module=self._module)
+        tunnel_parser = TunnelInterfacesTemplate(lines=data.splitlines(), module=self._module)
         parsed = tunnel_parser.parse()
         unsupported = sorted(
             (n for n, v in parsed.items() if v.get("unsupported")),

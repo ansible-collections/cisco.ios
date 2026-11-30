@@ -30,7 +30,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.facts 
     Facts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.tunnel_interfaces import (
-    Tunnel_interfacesTemplate,
+    TunnelInterfacesTemplate,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.utils.utils import (
     normalize_interface,
@@ -48,18 +48,18 @@ def _address_or(value, fallback):
         return fallback(value)
 
 
-class Tunnel_interfaces(ResourceModule):
+class TunnelInterfaces(ResourceModule):
     """
     The ios_tunnel_interfaces config class
     """
 
     def __init__(self, module):
-        super(Tunnel_interfaces, self).__init__(
+        super(TunnelInterfaces, self).__init__(
             empty_fact_val=[],
             facts_module=Facts(module),
             module=module,
             resource="tunnel_interfaces",
-            tmplt=Tunnel_interfacesTemplate(),
+            tmplt=TunnelInterfacesTemplate(),
         )
 
     def execute_module(self):

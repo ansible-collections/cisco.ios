@@ -29,7 +29,7 @@ The arg spec for the ios_tunnel_interfaces module
 """
 
 
-class Tunnel_interfacesArgs(object):  # pylint: disable=R0903
+class TunnelInterfacesArgs(object):  # pylint: disable=R0903
     """The arg spec for the ios_tunnel_interfaces module"""
 
     argument_spec = {
