@@ -20,25 +20,25 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common i
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.radius_global.radius_global import (
-    Radius_globalArgs,
+    RadiusGlobalArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.radius_global import (
-    Radius_globalTemplate,
+    RadiusGlobalTemplate,
 )
 
 
-class Radius_globalFacts(object):
+class RadiusGlobalFacts(object):
     """The ios radius_global facts class"""
 
     def __init__(self, module, subspec="config", options="options"):
         self._module = module
-        self.argument_spec = Radius_globalArgs.argument_spec
+        self.argument_spec = RadiusGlobalArgs.argument_spec
 
     def get_radius_global_data(self, connection):
         return connection.get("show running-config | section ^radius|^ip radius source-interface")
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for Radius_global network resource
+        """Populate the facts for RadiusGlobal network resource
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -52,7 +52,7 @@ class Radius_globalFacts(object):
         if not data:
             data = self.get_radius_global_data(connection)
 
-        radius_parser = Radius_globalTemplate(lines=data.splitlines(), module=self._module)
+        radius_parser = RadiusGlobalTemplate(lines=data.splitlines(), module=self._module)
         objs = radius_parser.parse()
 
         # servers and attributes are collected keyed, the argspec wants lists

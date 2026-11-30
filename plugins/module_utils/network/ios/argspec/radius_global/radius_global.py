@@ -29,7 +29,7 @@ The arg spec for the ios_radius_global module
 """
 
 
-class Radius_globalArgs(object):  # pylint: disable=R0903
+class RadiusGlobalArgs(object):  # pylint: disable=R0903
     """The arg spec for the ios_radius_global module"""
 
     argument_spec = {

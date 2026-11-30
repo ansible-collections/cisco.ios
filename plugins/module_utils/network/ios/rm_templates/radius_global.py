@@ -9,7 +9,7 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 """
-The Radius_global parser templates file. This contains
+The RadiusGlobal parser templates file. This contains
 a list of parser definitions and associated functions that
 facilitates both facts gathering and native command generation for
 the given network resource.
@@ -69,9 +69,9 @@ def _attribute(name, keyword, option):
     }
 
 
-class Radius_globalTemplate(NetworkTemplate):
+class RadiusGlobalTemplate(NetworkTemplate):
     def __init__(self, lines=None, module=None):
-        super(Radius_globalTemplate, self).__init__(lines=lines, tmplt=self, module=module)
+        super(RadiusGlobalTemplate, self).__init__(lines=lines, tmplt=self, module=module)
 
     # fmt: off
     PARSERS = [

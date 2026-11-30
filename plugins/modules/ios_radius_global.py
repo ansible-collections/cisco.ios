@@ -453,10 +453,10 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.u
 )
 
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.argspec.radius_global.radius_global import (
-    Radius_globalArgs,
+    RadiusGlobalArgs,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.config.radius_global.radius_global import (
-    Radius_global,
+    RadiusGlobal,
 )
 
 
@@ -467,7 +467,7 @@ def main():
     :returns: the result form module invocation
     """
     module = AnsibleModule(
-        argument_spec=Radius_globalArgs.argument_spec,
+        argument_spec=RadiusGlobalArgs.argument_spec,
         mutually_exclusive=[["config", "running_config"]],
         required_if=[
             ["state", "merged", ["config"]],
@@ -479,7 +479,7 @@ def main():
         supports_check_mode=True,
     )
 
-    result = Radius_global(module).execute_module()
+    result = RadiusGlobal(module).execute_module()
     emit_warnings(module, result)
     module.exit_json(**result)
 

@@ -100,7 +100,7 @@ class TestIosRadiusGlobalModule(TestIosModule):
 
         self.mock_execute_show_command = patch(
             "ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.radius_global.radius_global."
-            "Radius_globalFacts.get_radius_global_data",
+            "RadiusGlobalFacts.get_radius_global_data",
         )
         self.execute_show_command = self.mock_execute_show_command.start()
 

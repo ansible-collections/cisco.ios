@@ -27,7 +27,7 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.facts 
     Facts,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates.radius_global import (
-    Radius_globalTemplate,
+    RadiusGlobalTemplate,
 )
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.utils.utils import (
     normalize_interface,
@@ -56,18 +56,18 @@ GLOBAL_KEYS = (
 )
 
 
-class Radius_global(ResourceModule):
+class RadiusGlobal(ResourceModule):
     """
     The ios_radius_global config class
     """
 
     def __init__(self, module):
-        super(Radius_global, self).__init__(
+        super(RadiusGlobal, self).__init__(
             empty_fact_val={},
             facts_module=Facts(module),
             module=module,
             resource="radius_global",
-            tmplt=Radius_globalTemplate(),
+            tmplt=RadiusGlobalTemplate(),
         )
 
     def execute_module(self):
