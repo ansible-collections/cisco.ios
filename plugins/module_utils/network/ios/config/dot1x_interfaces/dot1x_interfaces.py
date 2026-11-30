@@ -151,9 +151,22 @@ class Dot1x_interfaces(ResourceModule):
     def _by_name(self, interfaces, validate=False):
         result = {}
         for item in deepcopy(interfaces) or []:
+            if validate:
+                # before the name is normalized, that could drop a line break
+                path = self._find_line_break(item)
+                if path:
+                    self._module.fail_json(
+                        msg="%s: %s must be a single line, it contains a line break."
+                        % (repr(item["name"]).strip("'"), path),
+                    )
             # "Gi1/0/1" in the task and "GigabitEthernet1/0/1" on the device are the same interface
             item["name"] = normalize_interface(item["name"])
             if validate:
+                if item["name"] in result:
+                    self._module.fail_json(
+                        msg="%s: the interface is listed more than once, list it only once."
+                        % item["name"],
+                    )
                 self._validate(item)
             fail = _get(item, FAIL)
             if fail and fail.get("retry") == DEFAULT_RETRY:
@@ -207,6 +220,22 @@ class Dot1x_interfaces(ResourceModule):
             problem = "authentication.event.no_response needs a vlan"
         if problem:
             self._module.fail_json(msg="%s: %s." % (name, problem))
+
+    def _find_line_break(self, value, path=""):
+        """Return the name of the first option holding a line break, or None."""
+        if isinstance(value, str):
+            return path if "\n" in value or "\r" in value else None
+        if isinstance(value, dict):
+            items = [("%s.%s" % (path, key) if path else key, val) for key, val in value.items()]
+        elif isinstance(value, list):
+            items = [(path, val) for val in value]
+        else:
+            return None
+        for sub_path, val in items:
+            found = self._find_line_break(val, sub_path)
+            if found:
+                return found
+        return None
 
     def _compare(self, want, have):
         """Leverages the base class `compare()` method and

@@ -46,7 +46,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>A list of 802.1X and MAB configurations of interfaces.</div>
+                        <div>A list of 802.1X and MAB configurations of interfaces. An interface must be listed only once, and no value may contain a line break.</div>
                 </td>
             </tr>
                                 <tr>
@@ -690,7 +690,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Full name of the interface, for example <code>GigabitEthernet1/0/1</code>. <code>Gi1/0/1</code> is accepted too.</div>
+                        <div>Full name of the interface, for example <code>GigabitEthernet1/0/1</code>. <code>Gi1/0/1</code> is accepted too. The module fails when the same interface (short or full name) is listed more than once.</div>
                 </td>
             </tr>
 

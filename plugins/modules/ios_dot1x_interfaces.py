@@ -27,12 +27,12 @@ notes:
     See U(https://docs.ansible.com/ansible/latest/network/user_guide/platform_ios.html)
 options:
   config:
-    description: A list of 802.1X and MAB configurations of interfaces.
+    description: A list of 802.1X and MAB configurations of interfaces. An interface must be listed only once, and no value may contain a line break.
     type: list
     elements: dict
     suboptions:
       name:
-        description: Full name of the interface, for example C(GigabitEthernet1/0/1). C(Gi1/0/1) is accepted too.
+        description: Full name of the interface, for example C(GigabitEthernet1/0/1). C(Gi1/0/1) is accepted too. The module fails when the same interface (short or full name) is listed more than once.
         type: str
         required: true
       mab:

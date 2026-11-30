@@ -681,3 +681,56 @@ class TestIosDot1xInterfacesModule(TestIosModule):
                 "authentication event server dead action authorize vlan 25",
             ],
         )
+
+    def test_ios_dot1x_interfaces_duplicate_interface_fails(self):
+        for state in ("merged", "replaced", "overridden", "deleted", "rendered"):
+            result = self._run(
+                "",
+                {
+                    "config": [
+                        {"name": "Gi1/0/1", "mab": True},
+                        {"name": "GigabitEthernet1/0/1", "dot1x": {"max_reauth_req": 3}},
+                    ],
+                    "state": state,
+                },
+                changed=False,
+                failed=True,
+            )
+            self.assertIn(
+                "GigabitEthernet1/0/1: the interface is listed more than once",
+                result["msg"],
+            )
+
+    def test_ios_dot1x_interfaces_line_break_fails(self):
+        cases = (
+            ({"name": "Gi1/0/1\nexit", "mab": True}, "name"),
+            (
+                {"name": "Gi1/0/1", "authentication": {"order": ["dot1x\rmab"]}},
+                "authentication.order",
+            ),
+            (
+                {"name": "Gi1/0/1", "authentication": {"priority": ["mab", "dot1x\nexit"]}},
+                "authentication.priority",
+            ),
+            (
+                {
+                    "name": "Gi1/0/1",
+                    "authentication": {"event": {"fail": {"action": "next_method\nexit"}}},
+                },
+                "authentication.event.fail.action",
+            ),
+        )
+        for state in ("merged", "replaced", "overridden", "deleted", "rendered"):
+            for item, option in cases:
+                result = self._run(
+                    "",
+                    {"config": [item], "state": state},
+                    changed=False,
+                    failed=True,
+                )
+                # the options with choices are refused by the argument spec, the name by the module
+                if option == "name":
+                    self.assertIn("name must be a single line", result["msg"])
+                    self.assertIn("Gi1/0/1", result["msg"])
+                else:
+                    self.assertIn(option.split(".")[-1], result["msg"])
