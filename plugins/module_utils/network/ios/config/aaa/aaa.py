@@ -79,19 +79,7 @@ class Aaa(ResourceModule):
     def _prepare(self, config):
         """The configuration as dicts keyed by what names an item."""
         config = deepcopy(config) or {}
-        lists = {}
-        for section, kinds in LISTS:
-            for kind in kinds:
-                for entry in (config.get(section) or {}).get(kind) or []:
-                    level = entry.get("level") if kind == "commands" else None
-                    lists[(section, kind, level, entry["name"])] = {
-                        "section": section,
-                        "type": kind,
-                        "level": level,
-                        "name": entry["name"],
-                        "record": entry.get("record"),
-                        "methods": list(entry.get("methods") or []),
-                    }
+        lists = self._prepare_lists(config)
         groups = {}
         for group in config.get("group_servers") or []:
             group["servers"] = list(group.get("servers") or [])
@@ -112,6 +100,23 @@ class Aaa(ResourceModule):
             "has_groups": bool(groups),
             "has_clients": bool(clients),
         }
+
+    @staticmethod
+    def _prepare_lists(config):
+        lists = {}
+        for section, kinds in LISTS:
+            for kind in kinds:
+                for entry in (config.get(section) or {}).get(kind) or []:
+                    level = entry.get("level") if kind == "commands" else None
+                    lists[(section, kind, level, entry["name"])] = {
+                        "section": section,
+                        "type": kind,
+                        "level": level,
+                        "name": entry["name"],
+                        "record": entry.get("record"),
+                        "methods": list(entry.get("methods") or []),
+                    }
+        return lists
 
     # ------------------------------------------------------------------ commands
     def generate_commands(self):
@@ -141,15 +146,7 @@ class Aaa(ResourceModule):
         new command, and an entry that is listed twice would silently replace the first one.
         The messages name the option, never the value: it may be a key.
         """
-        for section, kinds in LISTS:
-            for kind in kinds:
-                entries = (config.get(section) or {}).get(kind) or []
-                self._check_unique(
-                    "aaa %s %s" % (section, kind),
-                    entries,
-                    lambda e, k=kind: (e.get("level") if k == "commands" else None, e.get("name")),
-                    "name" if kind != "commands" else "level and name",
-                )
+        self._validate_lists(config)
         self._check_unique(
             "group_servers",
             config.get("group_servers") or [],
@@ -163,6 +160,17 @@ class Aaa(ResourceModule):
             self._module.fail_json(
                 msg="%s must be a single line, it contains a line break." % path,
             )
+
+    def _validate_lists(self, config):
+        for section, kinds in LISTS:
+            for kind in kinds:
+                entries = (config.get(section) or {}).get(kind) or []
+                self._check_unique(
+                    "aaa %s %s" % (section, kind),
+                    entries,
+                    lambda e, k=kind: (e.get("level") if k == "commands" else None, e.get("name")),
+                    "name" if kind != "commands" else "level and name",
+                )
 
     def _check_unique(self, label, entries, key, option):
         seen = set()
@@ -223,10 +231,7 @@ class Aaa(ResourceModule):
 
     def _compare_lists(self, want, have, removals):
         for key, entry in want["lists"].items():
-            if not entry["methods"] and entry["record"] != "none":
-                self._module.fail_json(msg="%s: the methods are required." % self._describe(key))
-            if entry["section"] == "accounting" and not entry["record"]:
-                self._module.fail_json(msg="%s: record is required." % self._describe(key))
+            self._check_list(key, entry)
             current = have["lists"].get(key)
             if (
                 current is None
@@ -238,6 +243,12 @@ class Aaa(ResourceModule):
             for key, entry in have["lists"].items():
                 if key not in want["lists"] and (key[0], key[1]) in want["kinds"]:
                     removals.append(self._tmplt.render(entry, self._parser(entry), True))
+
+    def _check_list(self, key, entry):
+        if not entry["methods"] and entry["record"] != "none":
+            self._module.fail_json(msg="%s: the methods are required." % self._describe(key))
+        if entry["section"] == "accounting" and not entry["record"]:
+            self._module.fail_json(msg="%s: record is required." % self._describe(key))
 
     @staticmethod
     def _parser(entry):
@@ -344,6 +355,12 @@ class Aaa(ResourceModule):
         for key, group in have["groups"].items():
             if everything or key in want["groups"]:
                 removals.append(self._tmplt.render(group, "group_server", True))
+        self._deleted_clients(want, have, removals, everything)
+        for name, parser in FLAGS.items():
+            if want["flags"][name] and have["flags"][name]:
+                removals.append(self._tmplt.render({}, parser, True))
+
+    def _deleted_clients(self, want, have, removals, everything):
         if everything and have["clients"]:
             removals.append(self._tmplt.render({}, "dynamic_author", True))
         elif want["clients"]:
@@ -354,6 +371,3 @@ class Aaa(ResourceModule):
             elif gone:
                 removals.append(self._tmplt.render({}, "dynamic_author", False))
                 removals.extend(self._tmplt.render(c, "dynamic_author_client", True) for c in gone)
-        for name, parser in FLAGS.items():
-            if want["flags"][name] and have["flags"][name]:
-                removals.append(self._tmplt.render({}, parser, True))

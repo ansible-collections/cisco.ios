@@ -81,9 +81,20 @@ class AaaFacts(object):
 
         return ansible_facts
 
-    @staticmethod
-    def _to_lists(parsed):
+    @classmethod
+    def _to_lists(cls, parsed):
         """The parser keeps what is named by name (the order of the configuration is kept), the argspec has lists."""
+        cls._named_to_lists(parsed)
+        groups = cls._groups_to_list(parsed)
+        if groups:
+            parsed["group_servers"] = groups
+        clients = cls._clients_to_list(parsed)
+        if clients:
+            parsed["dynamic_author"] = {"clients": clients}
+        return parsed
+
+    @staticmethod
+    def _named_to_lists(parsed):
         for section in ("authentication", "authorization", "accounting"):
             for kind, entries in list(parsed.get(section, {}).items()):
                 if isinstance(entries, dict):
@@ -93,6 +104,8 @@ class AaaFacts(object):
                         lists.append(entry)
                     parsed[section][kind] = lists
 
+    @staticmethod
+    def _groups_to_list(parsed):
         groups = []
         for group in parsed.get("group_servers", {}).values():
             if not group.get("type") or not group.get("name"):
@@ -100,9 +113,10 @@ class AaaFacts(object):
                 continue
             group["servers"] = [s["name"] for s in group.get("servers", {}).values()]
             groups.append(group)
-        if groups:
-            parsed["group_servers"] = groups
+        return groups
 
+    @staticmethod
+    def _clients_to_list(parsed):
         clients = []
         for client in parsed.get("dynamic_author", {}).get("clients", {}).values():
             key = client.pop("key_value", None)
@@ -110,6 +124,4 @@ class AaaFacts(object):
             if key:
                 client["server_key"] = {"type": int(key_type or 0), "key": key}
             clients.append(client)
-        if clients:
-            parsed["dynamic_author"] = {"clients": clients}
-        return parsed
+        return clients
