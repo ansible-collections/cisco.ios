@@ -29,7 +29,8 @@ options:
   config:
     description:
       - A list of tunnel interface configurations.
-      - Every interface can be listed only once (C(Tu1) and C(Tunnel1) are the same interface) and no value can contain a line break, the module fails otherwise.
+      - Every interface can be listed only once (C(Tu1) and C(Tunnel1) are the same interface).
+      - No value can contain a line break, the module fails otherwise.
     type: list
     elements: dict
     suboptions:
