@@ -32,7 +32,7 @@ options:
     elements: dict
     suboptions:
       object_id:
-        description: Tracked object number (1-1000).
+        description: Tracked object number (1-1000), it can be listed only once in the task.
         type: int
         required: true
       interface:
@@ -42,7 +42,7 @@ options:
         type: dict
         suboptions:
           name:
-            description: Interface name, for example C(GigabitEthernet1) or C(Gi1).
+            description: Interface name, for example C(GigabitEthernet1) or C(Gi1). It must be a single line.
             type: str
             required: true
           parameter:
@@ -76,7 +76,7 @@ options:
             type: str
             required: true
           vrf:
-            description: VRF the route is looked up in (C(ip vrf)).
+            description: VRF the route is looked up in (C(ip vrf)). It must be a single line.
             type: str
       boolean_list:
         description:
@@ -95,7 +95,7 @@ options:
             elements: dict
             suboptions:
               object_id:
-                description: Number of the tracked object.
+                description: Number of the tracked object, it can be listed only once in the list.
                 type: int
                 required: true
               negate:

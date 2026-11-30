@@ -438,3 +438,85 @@ class TestIosTrackObjectsModule(TestIosModule):
             },
         )
         self.assertEqual(result["commands"], ["track 1 ip sla 1 state"])
+
+    def test_ios_track_objects_duplicate_object_id_fails(self):
+        for state in ("merged", "replaced", "overridden", "deleted", "rendered"):
+            result = self._run(
+                "",
+                {
+                    "config": [
+                        {"object_id": 1, "ip_sla": {"operation_id": 1, "parameter": "state"}},
+                        {"object_id": 1, "ip_sla": {"operation_id": 2, "parameter": "state"}},
+                    ],
+                    "state": state,
+                },
+                changed=False,
+                failed=True,
+            )
+            self.assertIn("object_id must be unique", result["msg"])
+
+    def test_ios_track_objects_duplicate_boolean_member_fails(self):
+        result = self._run(
+            "",
+            {
+                "config": [
+                    {
+                        "object_id": 10,
+                        "boolean_list": {
+                            "operator": "and",
+                            "objects": [{"object_id": 1}, {"object_id": 1, "negate": True}],
+                        },
+                    },
+                ],
+                "state": "merged",
+            },
+            changed=False,
+            failed=True,
+        )
+        self.assertIn("track 10: boolean_list.objects must be unique", result["msg"])
+
+    def test_ios_track_objects_line_break_fails(self):
+        for state in ("merged", "rendered"):
+            for value in ("Gi1\nexit", "Gi1\r", "a\rb"):
+                result = self._run(
+                    "",
+                    {
+                        "config": [
+                            {
+                                "object_id": 3,
+                                "interface": {"name": value, "parameter": "line_protocol"},
+                            },
+                        ],
+                        "state": state,
+                    },
+                    changed=False,
+                    failed=True,
+                )
+                self.assertIn("track 3: interface.name must be a single line", result["msg"])
+
+    def test_ios_track_objects_route_vrf_line_break_fails(self):
+        result = self._run(
+            "",
+            {
+                "config": [
+                    {"object_id": 2, "ip_route": {"prefix": "192.0.2.0/24", "vrf": "A\nexit"}},
+                ],
+                "state": "merged",
+            },
+            changed=False,
+            failed=True,
+        )
+        self.assertIn("track 2: ip_route.vrf must be a single line", result["msg"])
+
+    def test_ios_track_objects_literal_backslash_sequences_are_accepted(self):
+        result = self._run(
+            "",
+            {
+                "config": [
+                    {"object_id": 2, "ip_route": {"prefix": "192.0.2.0/24", "vrf": "A\\nB"}}
+                ],
+                "state": "rendered",
+            },
+            changed=False,
+        )
+        self.assertIn("ip vrf A\\nB", result["rendered"])

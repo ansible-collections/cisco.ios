@@ -76,6 +76,7 @@ class Track_objects(ResourceModule):
         """Generate configuration commands to send based on
         want, have and desired state.
         """
+        self._validate(self.want or [])
         wantd = self._by_id(self.want)
         haved = self._by_id(self.have)
 
@@ -93,6 +94,51 @@ class Track_objects(ResourceModule):
         # keep the order of the task, it makes the commands deterministic
         for obj_id, want in wantd.items():
             self._compare_object(want, haved.get(obj_id, {}))
+
+    def _validate(self, objects):
+        """Refuse a task that cannot be sent as it is written.
+
+        Every value ends up in the command stream, a line break in one of them would start a
+        new command, and an object_id that is listed twice would silently drop the first entry.
+        """
+        ids = [obj["object_id"] for obj in objects]
+        duplicates = sorted({i for i in ids if ids.count(i) > 1})
+        if duplicates:
+            self._module.fail_json(
+                msg="object_id must be unique, it is listed more than once: %s."
+                % ", ".join(str(i) for i in duplicates),
+            )
+        for obj in objects:
+            members = [o["object_id"] for o in (obj.get("boolean_list") or {}).get("objects") or []]
+            duplicates = sorted({i for i in members if members.count(i) > 1})
+            if duplicates:
+                self._module.fail_json(
+                    msg="track %s: boolean_list.objects must be unique, object_id is listed more than once: %s."
+                    % (obj["object_id"], ", ".join(str(i) for i in duplicates)),
+                )
+            path = self._find_line_break(obj)
+            if path:
+                self._module.fail_json(
+                    msg="track %s: %s must be a single line, it contains a line break."
+                    % (obj["object_id"], path),
+                )
+
+    def _find_line_break(self, value, path=""):
+        """Return the name of the first option holding a line break, or None."""
+        if isinstance(value, str):
+            return path if "\n" in value or "\r" in value else None
+        if isinstance(value, dict):
+            items = value.items()
+        elif isinstance(value, list):
+            items = enumerate(value)
+        else:
+            return None
+        for key, item in items:
+            sub = path if isinstance(value, list) else ("%s.%s" % (path, key) if path else key)
+            found = self._find_line_break(item, sub)
+            if found:
+                return found
+        return None
 
     @staticmethod
     def _by_id(objects):

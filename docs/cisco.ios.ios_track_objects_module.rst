@@ -122,7 +122,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Number of the tracked object.</div>
+                        <div>Number of the tracked object, it can be listed only once in the list.</div>
                 </td>
             </tr>
 
@@ -232,7 +232,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Interface name, for example <code>GigabitEthernet1</code> or <code>Gi1</code>.</div>
+                        <div>Interface name, for example <code>GigabitEthernet1</code> or <code>Gi1</code>. It must be a single line.</div>
                 </td>
             </tr>
             <tr>
@@ -307,7 +307,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>VRF the route is looked up in (<code>ip vrf</code>).</div>
+                        <div>VRF the route is looked up in (<code>ip vrf</code>). It must be a single line.</div>
                 </td>
             </tr>
 
@@ -383,7 +383,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Tracked object number (1-1000).</div>
+                        <div>Tracked object number (1-1000), it can be listed only once in the task.</div>
                 </td>
             </tr>
 
