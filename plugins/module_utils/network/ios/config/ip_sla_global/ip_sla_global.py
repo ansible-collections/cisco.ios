@@ -92,6 +92,7 @@ class Ip_sla_global(ResourceModule):
         """
         want = deepcopy(self.want) or {}
         have = deepcopy(self.have) or {}
+        self._validate(want)
         # "Gi1" in the task and "GigabitEthernet1" on the device are the same interface
         for ops in (want.get("operations", []), have.get("operations", [])):
             for op in ops:
@@ -120,6 +121,40 @@ class Ip_sla_global(ResourceModule):
         # keep the order of the task, it makes the commands deterministic
         for op_id, wop in wanted_ops.items():
             self._compare_operation(wop, haved_ops.get(op_id, {}))
+
+    def _validate(self, want):
+        """Refuse a task that cannot be sent as it is written.
+
+        Every value ends up in the command stream, a line break in one of them would start a
+        new command (or leave the http-raw-request block), and an operation_id that is listed
+        twice would silently drop the first entry.
+        """
+        ids = [op["operation_id"] for op in want.get("operations", [])]
+        duplicates = sorted({op_id for op_id in ids if ids.count(op_id) > 1})
+        if duplicates:
+            self._module.fail_json(
+                msg="operation_id must be unique, it is listed more than once: %s."
+                % ", ".join(str(op_id) for op_id in duplicates),
+            )
+        for op in want.get("operations", []):
+            path = self._find_line_break(op)
+            if path:
+                self._module.fail_json(
+                    msg="ip sla %s: %s must be a single line, it contains a line break. "
+                    "Write the line breaks of a raw_request as the literal characters \\r\\n."
+                    % (op["operation_id"], path),
+                )
+
+    def _find_line_break(self, value, path=""):
+        """Return the name of the first option holding a line break, or None."""
+        if isinstance(value, str):
+            return path if "\n" in value or "\r" in value else None
+        if isinstance(value, dict):
+            for key, item in value.items():
+                found = self._find_line_break(item, "%s.%s" % (path, key) if path else key)
+                if found:
+                    return found
+        return None
 
     def _deleted(self, want, have, wanted_ops, haved_ops):
         if wanted_ops:

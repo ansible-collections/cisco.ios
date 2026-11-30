@@ -42,7 +42,9 @@ options:
         elements: dict
         suboptions:
           operation_id:
-            description: IP SLA operation number (1-2147483647).
+            description:
+              - IP SLA operation number (1-2147483647).
+              - Must be unique in the task, the module fails if an operation_id is listed twice.
             type: int
             required: true
           icmp_echo:
@@ -100,6 +102,7 @@ options:
                 description:
                   - The request sent with C(http raw), the single line inside the C(http-raw-request) block.
                   - Line breaks are written as the literal characters C(\\r\\n), exactly as IOS stores them.
+                  - A real line break in the value is refused, so the value cannot leave the C(http-raw-request) block.
                 type: str
           vrf:
             description: VRF the probe is sent in.

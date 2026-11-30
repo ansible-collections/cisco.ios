@@ -180,6 +180,7 @@ Parameters
                 <td>
                         <div>The request sent with <code>http raw</code>, the single line inside the <code>http-raw-request</code> block.</div>
                         <div>Line breaks are written as the literal characters <code>\r\n</code>, exactly as IOS stores them.</div>
+                        <div>A real line break in the value is refused, so the value cannot leave the <code>http-raw-request</code> block.</div>
                 </td>
             </tr>
             <tr>
@@ -292,6 +293,7 @@ Parameters
                 </td>
                 <td>
                         <div>IP SLA operation number (1-2147483647).</div>
+                        <div>Must be unique in the task, the module fails if an operation_id is listed twice.</div>
                 </td>
             </tr>
             <tr>

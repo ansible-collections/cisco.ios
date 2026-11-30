@@ -618,3 +618,85 @@ class TestIosIpSlaModule(TestIosModule):
             },
         )
         self.assertEqual(result["commands"], ["ip sla 1", "icmp-echo 192.0.2.1"])
+
+    def test_ios_ip_sla_global_duplicate_operation_id_fails(self):
+        result = self._run(
+            "",
+            {
+                "config": {
+                    "operations": [
+                        {"operation_id": 1, "icmp_echo": {"destination": "192.0.2.1"}},
+                        {"operation_id": 2, "icmp_echo": {"destination": "192.0.2.2"}},
+                        {"operation_id": 1, "icmp_echo": {"destination": "192.0.2.3"}},
+                    ],
+                },
+                "state": "merged",
+            },
+            failed=True,
+        )
+        self.assertIn("operation_id must be unique", result["msg"])
+        self.assertIn("1", result["msg"])
+
+    def test_ios_ip_sla_global_raw_request_with_line_break_fails(self):
+        for request in ("GET / HTTP/1.0\nexit\nend", "GET / HTTP/1.0\r\n", "a\rb"):
+            result = self._run(
+                "",
+                {
+                    "config": {
+                        "operations": [
+                            {
+                                "operation_id": 1,
+                                "http": {
+                                    "method": "raw",
+                                    "url": "http://192.0.2.10",
+                                    "raw_request": request,
+                                },
+                            },
+                        ],
+                    },
+                    "state": "merged",
+                },
+                failed=True,
+            )
+            self.assertIn("ip sla 1: http.raw_request must be a single line", result["msg"])
+
+    def test_ios_ip_sla_global_other_option_with_line_break_fails(self):
+        result = self._run(
+            "",
+            {
+                "config": {
+                    "operations": [
+                        {
+                            "operation_id": 5,
+                            "icmp_echo": {"destination": "192.0.2.1"},
+                            "tag": "web\nexit",
+                        },
+                    ],
+                },
+                "state": "rendered",
+            },
+            changed=False,
+            failed=True,
+        )
+        self.assertIn("ip sla 5: tag must be a single line", result["msg"])
+
+    def test_ios_ip_sla_global_literal_backslash_sequences_are_accepted(self):
+        result = self._run(
+            "",
+            {
+                "config": {
+                    "operations": [
+                        {
+                            "operation_id": 1,
+                            "http": {
+                                "method": "raw",
+                                "url": "http://192.0.2.10",
+                                "raw_request": "GET / HTTP/1.0\\r\\nend\\r\\n",
+                            },
+                        },
+                    ],
+                },
+                "state": "merged",
+            },
+        )
+        self.assertIn("GET / HTTP/1.0\\r\\nend\\r\\n", result["commands"])
