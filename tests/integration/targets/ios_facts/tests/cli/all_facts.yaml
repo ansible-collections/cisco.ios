@@ -66,6 +66,7 @@
       - flow_monitor_interfaces
       - monitor_sessions
       - pki_trustpoints
+      - ip_sla_global
 
 - name: Collect list of available network resources for IOS
   register: result
