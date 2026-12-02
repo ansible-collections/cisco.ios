@@ -66,6 +66,7 @@
       - flow_monitor_interfaces
       - monitor_sessions
       - dot1x_global
+      - ip_sla_global
 
 - name: Collect list of available network resources for IOS
   register: result
