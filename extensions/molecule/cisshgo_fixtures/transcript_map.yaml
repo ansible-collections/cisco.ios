@@ -945,6 +945,31 @@ platforms:
       "#": ">"
     end_context: "#"
 
+  ios_ip_sla_global:
+    vendor: "cisco"
+    hostname: "cisshgo-ios"
+    username: "admin"
+    password: "admin"
+    command_transcripts:
+      "show privilege": "transcripts/common/show_privilege.txt"
+      "terminal length 0": "transcripts/generic_empty_return.txt"
+      "terminal width 512": "transcripts/generic_empty_return.txt"
+      "terminal width 0": "transcripts/generic_empty_return.txt"
+      "show version": "transcripts/common/show_version.txt"
+      "show running-config": "transcripts/ios_ip_sla_global/show_running-config.txt"
+      "show running-config | section ^ip sla": "transcripts/ios_ip_sla_global/show_running-config_section_^ip-sla_populated.txt"
+      "show vlan": "transcripts/generic_empty_return.txt"
+      "write memory": "transcripts/generic_empty_return.txt"
+      "write mem": "transcripts/generic_empty_return.txt"
+    context_search:
+      "configure terminal": "(config)#"
+      "enable": "#"
+      "base": "#"
+    context_hierarchy:
+      "(config)#": "#"
+      "#": ">"
+    end_context: "#"
+
   ios_tunnel_interfaces:
     vendor: "cisco"
     hostname: "cisshgo-ios"
@@ -1256,6 +1281,7 @@ scenarios:
         transcript: "transcripts/ios_acls/scenarios/ios-acls-deleted/after_deleted_acl_names.txt"
 
   # ── merged: clean → merged ──────────────────────────────────────────────
+
   ios-bfd-intf-merged:
     platform: ios_bfd_interfaces
     sequence:
@@ -1294,6 +1320,7 @@ scenarios:
         transcript: "transcripts/ios_bfd_interfaces/scenarios/ios-bfd-intf-merged/after_merged.txt"
 
   # ── deleted: populated → deleted (all) ──────────────────────────────────
+
   ios-bfd-intf-deleted:
     platform: ios_bfd_interfaces
     sequence:
@@ -1332,6 +1359,7 @@ scenarios:
         transcript: "transcripts/ios_bfd_interfaces/scenarios/ios-bfd-intf-deleted/after_deleted.txt"
 
   # ── merged: empty → merged ──────────────────────────────────────────────
+
   ios-bfd-tmpl-merged:
     platform: ios_bfd_templates
     sequence:
@@ -1367,6 +1395,7 @@ scenarios:
         transcript: "transcripts/ios_bfd_templates/scenarios/ios-bfd-tmpl-merged/after_merged.txt"
 
   # ── replaced: populated → replaced ──────────────────────────────────────
+
   ios-bfd-tmpl-replaced:
     platform: ios_bfd_templates
     sequence:
@@ -1398,6 +1427,7 @@ scenarios:
 
   # ── merged: empty → merged ──────────────────────────────────────────────
   # With PYTHONHASHSEED=0 (set in molecule CI workflow), AF emit order matches mdt → multicast → unicast → ipv6.
+
   ios-bgp-af-merged:
     platform: ios_bgp_address_family
     sequence:
@@ -1474,6 +1504,7 @@ scenarios:
 
   # ── replaced: populated → replaced ──────────────────────────────────────
   # AF order TBD via check_mode — using placeholder; will be corrected
+
   ios-bgp-af-replaced:
     platform: ios_bgp_address_family
     sequence:
@@ -1545,6 +1576,7 @@ scenarios:
         transcript: "transcripts/ios_bgp_address_family/scenarios/ios-bgp-af-replaced/after_replaced.txt"
 
   # ── deleted: populated → deleted ─────────────────────────────────────────
+
   ios-bgp-af-deleted:
     platform: ios_bgp_address_family
     sequence:
@@ -1574,6 +1606,7 @@ scenarios:
         transcript: "transcripts/ios_bgp_address_family/scenarios/ios-bgp-af-deleted/after_deleted.txt"
 
   # ── merged: empty → merged ──────────────────────────────────────────────
+
   ios-bgp-global-merged:
     platform: ios_bgp_global
     sequence:
@@ -1609,6 +1642,7 @@ scenarios:
         transcript: "transcripts/ios_bgp_global/scenarios/ios-bgp-global-merged/after_merged.txt"
 
   # ── replaced: populated → replaced ──────────────────────────────────────
+
   ios-bgp-global-replaced:
     platform: ios_bgp_global
     sequence:
@@ -1649,6 +1683,7 @@ scenarios:
         transcript: "transcripts/ios_bgp_global/scenarios/ios-bgp-global-replaced/after_replaced.txt"
 
   # ── deleted: populated → deleted ─────────────────────────────────────────
+
   ios-bgp-global-deleted:
     platform: ios_bgp_global
     sequence:
@@ -1689,6 +1724,7 @@ scenarios:
         transcript: "transcripts/ios_bgp_global/scenarios/ios-bgp-global-deleted/after_deleted.txt"
 
   # ── purged: populated → no BGP ───────────────────────────────────────────
+
   ios-bgp-global-purged:
     platform: ios_bgp_global
     sequence:
@@ -1798,6 +1834,7 @@ scenarios:
   # ========================================================================
   # ios_hostname: state=merged
   # ========================================================================
+
   ios-hostname-merged:
     platform: ios_hostname
     sequence:
@@ -1824,6 +1861,7 @@ scenarios:
   # ========================================================================
   # ios_hostname: state=deleted
   # ========================================================================
+
   ios-hostname-deleted:
     platform: ios_hostname
     sequence:
@@ -1894,6 +1932,7 @@ scenarios:
   # ========================================================================
   # ios_interfaces: state=merged
   # ========================================================================
+
   ios-interfaces-merged:
     platform: ios_interfaces
     sequence:
@@ -1928,6 +1967,7 @@ scenarios:
   # ========================================================================
   # ios_interfaces: state=replaced
   # ========================================================================
+
   ios-interfaces-replaced:
     platform: ios_interfaces
     sequence:
@@ -1956,6 +1996,7 @@ scenarios:
   # ========================================================================
   # ios_interfaces: state=overridden
   # ========================================================================
+
   ios-interfaces-overridden:
     platform: ios_interfaces
     sequence:
@@ -1983,6 +2024,7 @@ scenarios:
   # ========================================================================
   # ios_interfaces: state=deleted
   # ========================================================================
+
   ios-interfaces-deleted:
     platform: ios_interfaces
     sequence:
@@ -2012,6 +2054,7 @@ scenarios:
   # ========================================================================
   # ios_interfaces: RTT (merged -> ios_facts -> replaced drift -> overridden revert)
   # ========================================================================
+
   ios-interfaces-rtt:
     platform: ios_interfaces
     sequence:
@@ -2333,6 +2376,7 @@ scenarios:
         transcript: "transcripts/ios_l3_interfaces/scenarios/ios-l3-interfaces-merged/after.txt"
       - command: "show running-config | section ^interface"
         transcript: "transcripts/ios_l3_interfaces/scenarios/ios-l3-interfaces-merged/after.txt"
+
   ios-l3-interfaces-replaced:
     platform: ios_l3_interfaces
     sequence:
@@ -2384,6 +2428,7 @@ scenarios:
         transcript: "transcripts/ios_l3_interfaces/scenarios/ios-l3-interfaces-replaced/after.txt"
       - command: "show running-config | section ^interface"
         transcript: "transcripts/ios_l3_interfaces/scenarios/ios-l3-interfaces-replaced/after.txt"
+
   ios-l3-interfaces-overridden:
     platform: ios_l3_interfaces
     sequence:
@@ -2433,6 +2478,7 @@ scenarios:
         transcript: "transcripts/ios_l3_interfaces/scenarios/ios-l3-interfaces-overridden/after.txt"
       - command: "show running-config | section ^interface"
         transcript: "transcripts/ios_l3_interfaces/scenarios/ios-l3-interfaces-overridden/after.txt"
+
   ios-l3-interfaces-deleted:
     platform: ios_l3_interfaces
     sequence:
@@ -2748,6 +2794,7 @@ scenarios:
         transcript: "transcripts/ios_lldp_global/scenarios/ios-lldp-global-deleted/after.txt"
 
   # Merged path: have = all interfaces Rx/Tx disabled (see before_disabled)
+
   ios-lldp-intf-merged:
     platform: ios_lldp_interfaces
     sequence:
@@ -2758,6 +2805,7 @@ scenarios:
         transcript: "transcripts/ios_lldp_interfaces/scenarios/ios-lldp-intf-merged/before_disabled.txt"
 
   # Deleted path: have = GigE1–3 enabled, GigE4 disabled
+
   ios-lldp-intf-deleted:
     platform: ios_lldp_interfaces
     sequence:
@@ -2966,6 +3014,7 @@ scenarios:
   # ========================================================================
   # ios_ntp_global: state=merged
   # ========================================================================
+
   ios-ntp-global-merged:
     platform: ios_ntp_global
     sequence:
@@ -2991,6 +3040,7 @@ scenarios:
   # ========================================================================
   # ios_ntp_global: state=overridden
   # ========================================================================
+
   ios-ntp-global-overridden:
     platform: ios_ntp_global
     sequence:
@@ -3028,6 +3078,7 @@ scenarios:
   # ========================================================================
   # ios_ntp_global: state=deleted
   # ========================================================================
+
   ios-ntp-global-deleted:
     platform: ios_ntp_global
     sequence:
@@ -3063,6 +3114,7 @@ scenarios:
   # ========================================================================
   # ios_ntp_global: RTT (merged -> ios_facts -> replaced drift -> overridden revert)
   # ========================================================================
+
   ios-ntp-global-rtt:
     platform: ios_ntp_global
     sequence:
@@ -3104,6 +3156,7 @@ scenarios:
         transcript: "transcripts/ios_ntp_global/scenarios/ios-ntp-global-rtt/after_base.txt"
 
   # ── merged: empty → populated (GE2 with OSPF) ─────────────────────────
+
   ios-ospf-intf-merged:
     platform: ios_ospf_interfaces
     sequence:
@@ -3165,6 +3218,7 @@ scenarios:
         transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-merged/after_populated.txt"
 
   # ── replaced: populated → add GE3 ipv6 ────────────────────────────────
+
   ios-ospf-intf-replaced:
     platform: ios_ospf_interfaces
     sequence:
@@ -3199,6 +3253,7 @@ scenarios:
         transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-replaced/after_replaced.txt"
 
   # ── overridden: populated → GE2 ipv6-only + GE3 ipv4 ──────────────────
+
   ios-ospf-intf-overridden:
     platform: ios_ospf_interfaces
     sequence:
@@ -3272,6 +3327,7 @@ scenarios:
         transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-overridden/after_overridden.txt"
 
   # ── deleted: populated → empty (GE2 OSPF removed) ─────────────────────
+
   ios-ospf-intf-deleted:
     platform: ios_ospf_interfaces
     sequence:
@@ -3332,6 +3388,7 @@ scenarios:
         transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-deleted/after_empty.txt"
 
   # ── merged: empty → populated ──────────────────────────────────────────
+
   ios-ospfv2-merged:
     platform: ios_ospfv2
     sequence:
@@ -3398,6 +3455,7 @@ scenarios:
         transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-merged/after_populated.txt"
 
   # ── replaced: populated → replaced ─────────────────────────────────────
+
   ios-ospfv2-replaced:
     platform: ios_ospfv2
     sequence:
@@ -3460,6 +3518,7 @@ scenarios:
         transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-replaced/after_replaced.txt"
 
   # ── overridden: populated → overridden ─────────────────────────────────
+
   ios-ospfv2-overridden:
     platform: ios_ospfv2
     sequence:
@@ -3520,6 +3579,7 @@ scenarios:
         transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-overridden/after_overridden.txt"
 
   # ── deleted: populated → empty ─────────────────────────────────────────
+
   ios-ospfv2-deleted:
     platform: ios_ospfv2
     sequence:
@@ -3547,6 +3607,7 @@ scenarios:
         transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-deleted/after_empty.txt"
 
   # ── merged: empty → populated ──────────────────────────────────────────
+
   ios-ospfv3-merged:
     platform: ios_ospfv3
     sequence:
@@ -3609,6 +3670,7 @@ scenarios:
         transcript: "transcripts/ios_ospfv3/scenarios/ios-ospfv3-merged/after_populated.txt"
 
   # ── replaced: populated → replaced ────────────────────────────────────
+
   ios-ospfv3-replaced:
     platform: ios_ospfv3
     sequence:
@@ -3657,6 +3719,7 @@ scenarios:
         transcript: "transcripts/ios_ospfv3/scenarios/ios-ospfv3-replaced/after_replaced.txt"
 
   # ── overridden: populated → overridden ─────────────────────────────────
+
   ios-ospfv3-overridden:
     platform: ios_ospfv3
     sequence:
@@ -3709,6 +3772,7 @@ scenarios:
         transcript: "transcripts/ios_ospfv3/scenarios/ios-ospfv3-overridden/after_overridden.txt"
 
   # ── deleted: populated → empty ─────────────────────────────────────────
+
   ios-ospfv3-deleted:
     platform: ios_ospfv3
     sequence:
@@ -3741,6 +3805,7 @@ scenarios:
         transcript: "transcripts/ios_ospfv3/scenarios/ios-ospfv3-deleted/after_empty.txt"
 
   # ── merged: empty → populated ────────────────────────────────────────
+
   ios-prefix-lists-merged:
     platform: ios_prefix_lists
     sequence:
@@ -3792,6 +3857,7 @@ scenarios:
         transcript: "transcripts/ios_prefix_lists/scenarios/ios-prefix-lists-merged/after_populated.txt"
 
   # ── replaced: populated → replaced ───────────────────────────────────
+
   ios-prefix-lists-replaced:
     platform: ios_prefix_lists
     sequence:
@@ -3833,6 +3899,7 @@ scenarios:
         transcript: "transcripts/ios_prefix_lists/scenarios/ios-prefix-lists-replaced/after_replaced.txt"
 
   # ── overridden: populated → overridden ───────────────────────────────
+
   ios-prefix-lists-overridden:
     platform: ios_prefix_lists
     sequence:
@@ -3879,6 +3946,7 @@ scenarios:
         transcript: "transcripts/ios_prefix_lists/scenarios/ios-prefix-lists-overridden/after_overridden.txt"
 
   # ── deleted: populated → empty (deleted_all) ────────────────────────
+
   ios-prefix-lists-deleted:
     platform: ios_prefix_lists
     sequence:
@@ -3909,6 +3977,7 @@ scenarios:
         transcript: "transcripts/ios_prefix_lists/scenarios/ios-prefix-lists-deleted/after_empty.txt"
 
   # ── merged: empty → merged ──────────────────────────────────────────────
+
   ios-route-maps-merged:
     platform: ios_route_maps
     sequence:
@@ -4000,6 +4069,7 @@ scenarios:
         transcript: "transcripts/ios_route_maps/scenarios/ios-route-maps-merged/after_merged.txt"
 
   # ── replaced: populated → replaced ──────────────────────────────────────
+
   ios-route-maps-replaced:
     platform: ios_route_maps
     sequence:
@@ -4090,6 +4160,7 @@ scenarios:
         transcript: "transcripts/ios_route_maps/scenarios/ios-route-maps-replaced/after_replaced.txt"
 
   # ── deleted: populated → deleted ─────────────────────────────────────────
+
   ios-route-maps-deleted:
     platform: ios_route_maps
     sequence:
@@ -4111,6 +4182,7 @@ scenarios:
         transcript: "transcripts/ios_route_maps/scenarios/ios-route-maps-deleted/after_deleted.txt"
 
   # ── merged: populated → merged ───────────────────────────────────────
+
   ios-snmp-server-merged:
     platform: ios_snmp_server
     sequence:
@@ -4145,6 +4217,7 @@ scenarios:
         transcript: "transcripts/ios_snmp_server/scenarios/ios-snmp-server-merged/after_merged.txt"
 
   # ── overridden: populated → overridden ───────────────────────────────
+
   ios-snmp-server-overridden:
     platform: ios_snmp_server
     sequence:
@@ -4183,6 +4256,7 @@ scenarios:
         transcript: "transcripts/ios_snmp_server/scenarios/ios-snmp-server-overridden/after_overridden.txt"
 
   # ── deleted: populated → empty ───────────────────────────────────────
+
   ios-snmp-server-deleted:
     platform: ios_snmp_server
     sequence:
@@ -4223,6 +4297,7 @@ scenarios:
         transcript: "transcripts/ios_snmp_server/scenarios/ios-snmp-server-deleted/after_empty.txt"
 
   # ── merged: populated → merged names + partner_vrf ──────────────────────
+
   ios-static-routes-merged:
     platform: ios_static_routes
     sequence:
@@ -4261,6 +4336,7 @@ scenarios:
         transcript: "transcripts/ios_static_routes/scenarios/ios-static-routes-merged/after_merged.txt"
 
   # ── replaced: populated → replaced (VRF first, then global) ────────────
+
   ios-static-routes-replaced:
     platform: ios_static_routes
     sequence:
@@ -4301,6 +4377,7 @@ scenarios:
         transcript: "transcripts/ios_static_routes/scenarios/ios-static-routes-replaced/after_replaced.txt"
 
   # ── overridden: populated → overridden (VRF first, then global) ────────
+
   ios-static-routes-overridden:
     platform: ios_static_routes
     sequence:
@@ -4341,6 +4418,7 @@ scenarios:
         transcript: "transcripts/ios_static_routes/scenarios/ios-static-routes-overridden/after_overridden.txt"
 
   # ── deleted: populated → empty ─────────────────────────────────────────
+
   ios-static-routes-deleted:
     platform: ios_static_routes
     sequence:
@@ -4706,6 +4784,7 @@ scenarios:
         transcript: "transcripts/ios_vxlan_vtep/scenarios/ios-vxlan-vtep-deleted/after_deleted.txt"
 
   # ── merged: empty → merged ──────────────────────────────────────────────
+
   ios-monitor-sessions-merged:
     platform: ios_monitor_sessions
     sequence:
@@ -4729,6 +4808,7 @@ scenarios:
         transcript: "transcripts/ios_monitor_sessions/scenarios/ios-monitor-sessions-merged/after_merged.txt"
 
   # ── overridden: two sessions → one session ──────────────────────────────
+
   ios-monitor-sessions-overridden:
     platform: ios_monitor_sessions
     sequence:
@@ -4748,6 +4828,56 @@ scenarios:
       # idempotent: get_facts (have)
       - command: "show running-config | section ^monitor session"
         transcript: "transcripts/ios_monitor_sessions/scenarios/ios-monitor-sessions-overridden/after_overridden.txt"
+
+  ip-sla-global-merged:
+    platform: ios_ip_sla_global
+    sequence:
+      # get_facts (have)
+      - command: "show running-config | section ^ip sla"
+        transcript: "transcripts/ios_ip_sla_global/scenarios/ip-sla-global-merged/before_empty.txt"
+      # edit_config
+      - command: "configure terminal"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "ip sla logging traps"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "ip sla 1"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "icmp-echo 192.0.2.1 source-interface loopback0"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "vrf MGMT"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "frequency 5"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "ip sla schedule 1 life forever start-time now"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "end"
+        transcript: "transcripts/generic_empty_return.txt"
+      # get_facts (after)
+      - command: "show running-config | section ^ip sla"
+        transcript: "transcripts/ios_ip_sla_global/scenarios/ip-sla-global-merged/after_merged.txt"
+      # idempotent: get_facts (have)
+      - command: "show running-config | section ^ip sla"
+        transcript: "transcripts/ios_ip_sla_global/scenarios/ip-sla-global-merged/after_merged.txt"
+
+  ip-sla-global-overridden:
+    platform: ios_ip_sla_global
+    sequence:
+      # get_facts (have)
+      - command: "show running-config | section ^ip sla"
+        transcript: "transcripts/ios_ip_sla_global/scenarios/ip-sla-global-overridden/before_two.txt"
+      # edit_config
+      - command: "configure terminal"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no ip sla 2"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "end"
+        transcript: "transcripts/generic_empty_return.txt"
+      # get_facts (after)
+      - command: "show running-config | section ^ip sla"
+        transcript: "transcripts/ios_ip_sla_global/scenarios/ip-sla-global-overridden/after_overridden.txt"
+      # idempotent: get_facts (have)
+      - command: "show running-config | section ^ip sla"
+        transcript: "transcripts/ios_ip_sla_global/scenarios/ip-sla-global-overridden/after_overridden.txt"
 
   tunnel-interfaces-merged:
     platform: ios_tunnel_interfaces
