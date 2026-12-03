@@ -3142,8 +3142,25 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Inherit a template</div>
                         <div>Inherit a peer-policy template</div>
+                </td>
+            </tr>
+            <tr>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                <td colspan="5">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>inherit_peer_session</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">string</span>
+                    </div>
+                </td>
+                <td>
+                </td>
+                <td>
+                        <div>Inherit a peer-session template</div>
                 </td>
             </tr>
             <tr>
