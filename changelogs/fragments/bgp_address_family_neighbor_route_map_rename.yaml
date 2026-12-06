@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ios_bgp_address_family - Fix replaced and overridden removing the new neighbor route-map or prefix-list when one is renamed, as the ``no neighbor X route-map OLD`` that followed removed the one that was just set.
