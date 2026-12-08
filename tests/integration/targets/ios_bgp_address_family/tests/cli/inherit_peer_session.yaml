@@ -3,34 +3,59 @@
     msg: START inherit_peer_session ios_bgp_address_family integration test on connection={{ ansible_connection }}
 
 - block:
-    - name: Set up BGP peer-session and peer-policy templates
+    - name: Set up peer-session template supplying remote-as, and a peer-policy template
       cisco.ios.ios_config:
         lines:
           - template peer-session MY-PEER-SESSION
+          - remote-as 200
           - exit-peer-session
           - template peer-policy MY-PEER-POLICY
+          - next-hop-self
           - exit-peer-policy
         parents: router bgp 65000
 
-    - name: Merge neighbor with both inherit options in ipv4 unicast address-family
+    - name: Merge neighbor with both inherit options, relying on the session
+        template to supply remote-as
       register: result
-      cisco.ios.ios_bgp_address_family:
+      cisco.ios.ios_bgp_address_family: &id001
         config:
           as_number: "65000"
           address_family:
             - afi: ipv4
               neighbors:
                 - neighbor_address: "10.1.1.100"
-                  remote_as: "200"
                   activate: true
                   inherit: MY-PEER-POLICY
                   inherit_peer_session: MY-PEER-SESSION
         state: merged
 
-    - name: Assert that correct set of commands were generated
+    - name: Assert that the correct sequence of commands was generated
       ansible.builtin.assert:
         that:
-          - "{{ inherit_peer_session['commands'] | symmetric_difference(result['commands']) | length == 0 }}"
+          - inherit_peer_session['commands'] == result['commands']
+
+    - name: Gather facts after the merge
+      register: gathered
+      cisco.ios.ios_bgp_address_family:
+        state: gathered
+
+    - name: Assert both inherit options are present in gathered facts
+      vars:
+        all_neighbors: "{{ gathered['gathered']['address_family'] | map(attribute='neighbors', default=[]) | sum(start=[]) }}"
+      ansible.builtin.assert:
+        that:
+          - (all_neighbors | selectattr('neighbor_address', 'equalto', '10.1.1.100') | selectattr('inherit', 'defined') | map(attribute='inherit') | list | first) == 'MY-PEER-POLICY'
+          - (all_neighbors | selectattr('neighbor_address', 'equalto', '10.1.1.100') | selectattr('inherit_peer_session', 'defined') | map(attribute='inherit_peer_session') | list | first) == 'MY-PEER-SESSION'
+
+    - name: Merge again with identical config
+      register: result
+      cisco.ios.ios_bgp_address_family: *id001
+
+    - name: Assert the repeated merge is idempotent
+      ansible.builtin.assert:
+        that:
+          - result['changed'] == false
+          - result['commands'] == []
 
   always:
     - name: Remove BGP global configuration

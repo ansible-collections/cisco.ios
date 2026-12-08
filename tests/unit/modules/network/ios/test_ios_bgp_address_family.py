@@ -1871,6 +1871,67 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
         )
         self.execute_module(changed=False, commands=[])
 
+    def test_ios_bgp_address_family_inherit_peer_session_global_idempotent(self):
+        """Regression — specifying inherit_peer_session for a neighbor must not
+        generate spurious commands when the device already has
+        ``neighbor X inherit peer-session Y`` at the BGP global level (one leading
+        space). A peer-session template commonly supplies remote-as itself, so IOS
+        stores this at global scope rather than inside an AF, same as remote-as.
+        The getval regex was previously anchored to two leading spaces
+        (address-family context only), so have.inherit_peer_session was always None
+        and compare() emitted the command on every run."""
+        self.execute_show_command.return_value = dedent(
+            """\
+            router bgp 65000
+             bgp log-neighbor-changes
+             neighbor 192.0.2.1 inherit peer-session MY-SESSION
+             !
+             address-family ipv4
+              neighbor 192.0.2.1 activate
+             exit-address-family
+            """,
+        )
+        set_module_args(
+            dict(
+                config=dict(
+                    as_number="65000",
+                    address_family=[
+                        dict(
+                            afi="ipv4",
+                            neighbors=[
+                                dict(
+                                    neighbor_address="192.0.2.1",
+                                    activate=True,
+                                    inherit_peer_session="MY-SESSION",
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="merged",
+            ),
+        )
+        self.execute_module(changed=False, commands=[])
+
+    def test_ios_bgp_address_family_inherit_peer_session_global_parsed(self):
+        """A globally-inherited peer-session (one leading space) must still be
+        surfaced in parsed/gathered facts, not silently dropped."""
+        running_config = dedent(
+            """\
+            router bgp 65000
+             bgp log-neighbor-changes
+             neighbor 192.0.2.1 inherit peer-session MY-SESSION
+             !
+             address-family ipv4
+              neighbor 192.0.2.1 activate
+             exit-address-family
+            """,
+        )
+        set_module_args({"running_config": running_config, "state": "parsed"})
+        parsed = self.execute_module(changed=False)["parsed"]
+        global_neighbor = parsed["address_family"][0]["neighbors"][0]
+        self.assertEqual(global_neighbor["inherit_peer_session"], "MY-SESSION")
+
     # ------------------------------------------------------------------ BMP
 
     BMP_VRF_CONFIG = dedent(
@@ -2054,7 +2115,7 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
             "exit-address-family",
         ]
         result = self.execute_module(changed=True)
-        self.assertEqual(sorted(result["commands"]), sorted(commands))
+        self.assertEqual(result["commands"], commands)
 
     def test_ios_bgp_address_family_inherit_peer_session_merged(self):
         self.execute_show_command.return_value = dedent(
@@ -2088,12 +2149,12 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
         commands = [
             "router bgp 65000",
             "address-family ipv4 unicast vrf TEST",
-            "neighbor 172.19.10.255 activate",
             "neighbor 172.19.10.255 inherit peer-session peer_session_template",
+            "neighbor 172.19.10.255 activate",
             "exit-address-family",
         ]
         result = self.execute_module(changed=True)
-        self.assertEqual(sorted(result["commands"]), sorted(commands))
+        self.assertEqual(result["commands"], commands)
 
     def test_ios_bgp_address_family_inherit_both_merged(self):
         self.execute_show_command.return_value = dedent(
@@ -2128,10 +2189,53 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
         commands = [
             "router bgp 65000",
             "address-family ipv4 unicast vrf TEST",
+            "neighbor 172.19.10.255 inherit peer-session peer_session_template",
             "neighbor 172.19.10.255 activate",
             "neighbor 172.19.10.255 inherit peer-policy peer_policy_template",
-            "neighbor 172.19.10.255 inherit peer-session peer_session_template",
             "exit-address-family",
         ]
         result = self.execute_module(changed=True)
-        self.assertEqual(sorted(result["commands"]), sorted(commands))
+        self.assertEqual(result["commands"], commands)
+
+    def test_ios_bgp_address_family_inherit_peer_session_replaced_removed(self):
+        """An AF-scoped inherit_peer_session (two leading spaces) must be
+        negated under replaced when the desired config omits it."""
+        self.execute_show_command.return_value = dedent(
+            """\
+            router bgp 65000
+             bgp log-neighbor-changes
+             address-family ipv4 vrf TEST
+              neighbor 172.19.10.255 activate
+              neighbor 172.19.10.255 inherit peer-session peer_session_template
+             exit-address-family
+            """,
+        )
+        set_module_args(
+            dict(
+                config=dict(
+                    as_number="65000",
+                    address_family=[
+                        dict(
+                            afi="ipv4",
+                            safi="unicast",
+                            vrf="TEST",
+                            neighbors=[
+                                dict(
+                                    neighbor_address="172.19.10.255",
+                                    activate=True,
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="replaced",
+            ),
+        )
+        commands = [
+            "router bgp 65000",
+            "address-family ipv4 unicast vrf TEST",
+            "no neighbor 172.19.10.255 inherit peer-session peer_session_template",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=True)
+        self.assertEqual(result["commands"], commands)

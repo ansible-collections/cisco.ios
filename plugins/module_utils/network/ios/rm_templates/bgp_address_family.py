@@ -1443,7 +1443,7 @@ class Bgp_address_familyTemplate(NetworkTemplate):
             "name": "inherit_peer_session",
             "getval": re.compile(
                 r"""
-                \s\sneighbor\s(?P<neighbor_address>\S+)\sinherit\speer-session
+                \s+neighbor\s(?P<neighbor_address>\S+)\sinherit\speer-session
                 \s(?P<peer_session>\S+)
                 $""",
                 re.VERBOSE,
