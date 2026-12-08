@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - ios_ospfv2 - Add the fast_reroute option for the loop-free alternate fast reroute, per-prefix enable with prefix-priority and keep-all-paths.

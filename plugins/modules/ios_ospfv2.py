@@ -479,6 +479,27 @@ options:
                   - Maximum Number of Events Stored in the Event Log
                   - Note, refer vendor documentation for respective valid values
                 type: int
+          fast_reroute:
+            description: Loop-free alternate (LFA) fast reroute
+            type: dict
+            suboptions:
+              keep_all_paths:
+                description: Keep the LFA FRR audit trail (C(fast-reroute keep-all-paths))
+                type: bool
+              per_prefix:
+                description: Per-prefix LFA FRR parameters
+                type: dict
+                suboptions:
+                  enable:
+                    description: Enable LFA fast reroute (C(fast-reroute per-prefix enable))
+                    type: dict
+                    suboptions:
+                      prefix_priority:
+                        description: Priority of the prefixes that are protected
+                        type: str
+                        choices:
+                          - high
+                          - low
           help:
             description: Description of the interactive help system
             type: bool

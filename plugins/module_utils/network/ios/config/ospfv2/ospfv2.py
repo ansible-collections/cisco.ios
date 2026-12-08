@@ -61,6 +61,8 @@ class Ospfv2(ResourceModule):
             "domain_id",
             "domain_tag",
             "event_log",
+            "fast_reroute.keep_all_paths",
+            "fast_reroute.per_prefix.enable",
             "help",
             "ignore",
             "interface_id",

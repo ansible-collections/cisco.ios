@@ -921,6 +921,40 @@ class Ospfv2Template(NetworkTemplate):
             },
         },
         {
+            "name": "fast_reroute.keep_all_paths",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\skeep-all-paths
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute keep-all-paths",
+            "result": {
+                "processes": {"{{ pid }}": {"fast_reroute": {"keep_all_paths": True}}},
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.enable",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\senable
+                \sprefix-priority\s(?P<prefix_priority>high|low)
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix enable prefix-priority "
+            "{{ fast_reroute.per_prefix.enable.prefix_priority }}",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {"enable": {"prefix_priority": "{{ prefix_priority }}"}},
+                        },
+                    },
+                },
+            },
+        },
+        {
             "name": "help",
             "getval": re.compile(
                 r"""

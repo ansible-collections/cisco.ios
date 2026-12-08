@@ -1206,3 +1206,119 @@ class TestIosOspfV2Module(TestIosModule):
             ),
         )
         self.execute_module(changed=False, commands=[])
+
+    FAST_REROUTE_CONFIG = dedent(
+        """\
+        router ospf 200
+         router-id 192.0.2.1
+         fast-reroute per-prefix enable prefix-priority low
+         fast-reroute keep-all-paths
+        """,
+    )
+
+    def _frr_args(self, state, process):
+        return {"config": {"processes": [dict({"process_id": 200}, **process)]}, "state": state}
+
+    def test_ios_ospfv2_fast_reroute_merged(self):
+        self.execute_show_command.return_value = "router ospf 200\n router-id 192.0.2.1\n"
+        set_module_args(
+            self._frr_args(
+                "merged",
+                {
+                    "fast_reroute": {
+                        "keep_all_paths": True,
+                        "per_prefix": {"enable": {"prefix_priority": "low"}},
+                    },
+                },
+            ),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            sorted(result["commands"]),
+            [
+                "fast-reroute keep-all-paths",
+                "fast-reroute per-prefix enable prefix-priority low",
+                "router ospf 200",
+            ],
+        )
+
+    def test_ios_ospfv2_fast_reroute_merged_idempotent(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        set_module_args(
+            self._frr_args(
+                "merged",
+                {
+                    "fast_reroute": {
+                        "keep_all_paths": True,
+                        "per_prefix": {"enable": {"prefix_priority": "low"}},
+                    },
+                },
+            ),
+        )
+        self.execute_module(changed=False, commands=[])
+
+    def test_ios_ospfv2_fast_reroute_priority_changed(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        set_module_args(
+            self._frr_args(
+                "merged",
+                {"fast_reroute": {"per_prefix": {"enable": {"prefix_priority": "high"}}}},
+            ),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            ["router ospf 200", "fast-reroute per-prefix enable prefix-priority high"],
+        )
+
+    def test_ios_ospfv2_fast_reroute_replaced_removes_what_is_not_in_the_task(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        set_module_args(self._frr_args("replaced", {"router_id": "192.0.2.1"}))
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            sorted(result["commands"]),
+            [
+                "no fast-reroute keep-all-paths",
+                "no fast-reroute per-prefix enable prefix-priority low",
+                "router ospf 200",
+            ],
+        )
+
+    def test_ios_ospfv2_fast_reroute_false_turns_keep_all_paths_off(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        set_module_args(
+            self._frr_args("merged", {"fast_reroute": {"keep_all_paths": False}}),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            ["router ospf 200", "no fast-reroute keep-all-paths"],
+        )
+
+    def test_ios_ospfv2_fast_reroute_parsed_and_rendered(self):
+        set_module_args({"running_config": self.FAST_REROUTE_CONFIG, "state": "parsed"})
+        result = self.execute_module(changed=False)
+        self.assertEqual(
+            result["parsed"]["processes"][0]["fast_reroute"],
+            {"keep_all_paths": True, "per_prefix": {"enable": {"prefix_priority": "low"}}},
+        )
+        set_module_args(
+            self._frr_args(
+                "rendered",
+                {
+                    "fast_reroute": {
+                        "keep_all_paths": True,
+                        "per_prefix": {"enable": {"prefix_priority": "high"}},
+                    },
+                },
+            ),
+        )
+        result = self.execute_module(changed=False)
+        self.assertEqual(
+            sorted(result["rendered"]),
+            [
+                "fast-reroute keep-all-paths",
+                "fast-reroute per-prefix enable prefix-priority high",
+                "router ospf 200",
+            ],
+        )

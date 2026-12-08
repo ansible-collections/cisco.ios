@@ -267,6 +267,26 @@ class Ospfv2Args(object):
                             },
                             "type": "dict",
                         },
+                        "fast_reroute": {
+                            "options": {
+                                "keep_all_paths": {"type": "bool"},
+                                "per_prefix": {
+                                    "options": {
+                                        "enable": {
+                                            "options": {
+                                                "prefix_priority": {
+                                                    "choices": ["high", "low"],
+                                                    "type": "str",
+                                                },
+                                            },
+                                            "type": "dict",
+                                        },
+                                    },
+                                    "type": "dict",
+                                },
+                            },
+                            "type": "dict",
+                        },
                         "help": {"type": "bool"},
                         "ignore": {"type": "bool"},
                         "interface_id": {"type": "bool"},
