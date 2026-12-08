@@ -41,11 +41,15 @@
 
     - name: Assert both inherit options are present in gathered facts
       vars:
-        all_neighbors: "{{ gathered['gathered']['address_family'] | map(attribute='neighbors', default=[]) | sum(start=[]) }}"
+        all_neighbors: >-
+          {{ gathered['gathered']['address_family']
+          | map(attribute='neighbors', default=[]) | sum(start=[]) }}
+        test_neighbors: >-
+          {{ all_neighbors | selectattr('neighbor_address', 'equalto', '10.1.1.100') }}
       ansible.builtin.assert:
         that:
-          - (all_neighbors | selectattr('neighbor_address', 'equalto', '10.1.1.100') | selectattr('inherit', 'defined') | map(attribute='inherit') | list | first) == 'MY-PEER-POLICY'
-          - (all_neighbors | selectattr('neighbor_address', 'equalto', '10.1.1.100') | selectattr('inherit_peer_session', 'defined') | map(attribute='inherit_peer_session') | list | first) == 'MY-PEER-SESSION'
+          - (test_neighbors | selectattr('inherit', 'defined') | map(attribute='inherit') | list | first) == 'MY-PEER-POLICY'
+          - (test_neighbors | selectattr('inherit_peer_session', 'defined') | map(attribute='inherit_peer_session') | list | first) == 'MY-PEER-SESSION'
 
     - name: Merge again with identical config
       register: result
