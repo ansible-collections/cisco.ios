@@ -1335,7 +1335,7 @@ class TestIosOspfV2Module(TestIosModule):
          fast-reroute per-prefix remote-lfa area 0 maximum-cost 200
          fast-reroute per-prefix remote-lfa maximum-cost 100
          fast-reroute per-prefix ti-lfa
-         fast-reroute per-prefix ti-lfa area 2 
+         fast-reroute per-prefix ti-lfa area 2
          fast-reroute per-prefix ti-lfa area 3 disable
          fast-reroute per-prefix tie-break srlg required index 10
          fast-reroute per-prefix tie-break downstream index 20
