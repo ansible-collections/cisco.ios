@@ -278,8 +278,72 @@ class Ospfv2Args(object):
                                                     "choices": ["high", "low"],
                                                     "type": "str",
                                                 },
+                                                "areas": {
+                                                    "elements": "dict",
+                                                    "options": {
+                                                        "area": {"required": True, "type": "str"},
+                                                        "prefix_priority": {
+                                                            "choices": ["high", "low"],
+                                                            "type": "str",
+                                                        },
+                                                    },
+                                                    "type": "list",
+                                                },
                                             },
                                             "type": "dict",
+                                        },
+                                        "remote_lfa": {
+                                            "options": {
+                                                "maximum_cost": {"type": "int"},
+                                                "tunnel_mpls_ldp": {"type": "bool"},
+                                                "areas": {
+                                                    "elements": "dict",
+                                                    "options": {
+                                                        "area": {"required": True, "type": "str"},
+                                                        "maximum_cost": {"type": "int"},
+                                                        "tunnel_mpls_ldp": {"type": "bool"},
+                                                    },
+                                                    "type": "list",
+                                                },
+                                            },
+                                            "type": "dict",
+                                        },
+                                        "ti_lfa": {
+                                            "options": {
+                                                "set": {"type": "bool"},
+                                                "areas": {
+                                                    "elements": "dict",
+                                                    "options": {
+                                                        "area": {"required": True, "type": "str"},
+                                                        "disable": {"type": "bool"},
+                                                    },
+                                                    "type": "list",
+                                                },
+                                            },
+                                            "type": "dict",
+                                        },
+                                        "tie_break": {
+                                            "elements": "dict",
+                                            "options": {
+                                                "attribute": {
+                                                    "choices": [
+                                                        "broadcast-interface-disjoint",
+                                                        "downstream",
+                                                        "interface-disjoint",
+                                                        "linecard-disjoint",
+                                                        "lowest-metric",
+                                                        "node-protecting",
+                                                        "primary-path",
+                                                        "secondary-path",
+                                                        "srlg",
+                                                    ],
+                                                    "required": True,
+                                                    "type": "str",
+                                                },
+                                                "required": {"type": "bool"},
+                                                "index": {"required": True, "type": "int"},
+                                            },
+                                            "type": "list",
                                         },
                                     },
                                     "type": "dict",
@@ -443,6 +507,15 @@ class Ospfv2Args(object):
                                         "set_interface": {"type": "bool"},
                                         "name": {"type": "list", "elements": "str"},
                                     },
+                                    "type": "dict",
+                                },
+                            },
+                            "type": "dict",
+                        },
+                        "prefix_priority": {
+                            "options": {
+                                "high": {
+                                    "options": {"route_map": {"type": "str"}},
                                     "type": "dict",
                                 },
                             },

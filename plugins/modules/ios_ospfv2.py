@@ -487,7 +487,7 @@ options:
                 description: Keep the LFA FRR audit trail (C(fast-reroute keep-all-paths))
                 type: bool
               per_prefix:
-                description: Per-prefix LFA FRR parameters
+                description: Per-prefix LFA FRR parameters (C(fast-reroute per-prefix))
                 type: dict
                 suboptions:
                   enable:
@@ -495,11 +495,110 @@ options:
                     type: dict
                     suboptions:
                       prefix_priority:
-                        description: Priority of the prefixes that are protected
+                        description: Priority of the prefixes that are protected, in all areas
                         type: str
                         choices:
                           - high
                           - low
+                      areas:
+                        description: Enable LFA fast reroute in an area (C(fast-reroute per-prefix enable area))
+                        type: list
+                        elements: dict
+                        suboptions:
+                          area:
+                            description: Area ID, as a decimal value or in IP address format. Every area can be listed only once.
+                            type: str
+                            required: true
+                          prefix_priority:
+                            description: Priority of the prefixes that are protected in the area
+                            type: str
+                            choices:
+                              - high
+                              - low
+                  remote_lfa:
+                    description: Remote LFA FRR parameters (C(fast-reroute per-prefix remote-lfa))
+                    type: dict
+                    suboptions:
+                      maximum_cost:
+                        description: Maximum distance to the tunnel endpoint (1-16777214)
+                        type: int
+                      tunnel_mpls_ldp:
+                        description: Enable remote LFA tunneling via MPLS (C(tunnel mpls-ldp))
+                        type: bool
+                      areas:
+                        description: Remote LFA FRR parameters of an area
+                        type: list
+                        elements: dict
+                        suboptions:
+                          area:
+                            description: Area ID, as a decimal value or in IP address format. Every area can be listed only once.
+                            type: str
+                            required: true
+                          maximum_cost:
+                            description: Maximum distance to the tunnel endpoint (1-16777214)
+                            type: int
+                          tunnel_mpls_ldp:
+                            description: Enable remote LFA tunneling via MPLS (C(tunnel mpls-ldp))
+                            type: bool
+                  ti_lfa:
+                    description: Topology independent LFA FRR parameters (C(fast-reroute per-prefix ti-lfa))
+                    type: dict
+                    suboptions:
+                      set:
+                        description: Enable TI-LFA (C(fast-reroute per-prefix ti-lfa))
+                        type: bool
+                      areas:
+                        description: TI-LFA of an area (C(fast-reroute per-prefix ti-lfa area))
+                        type: list
+                        elements: dict
+                        suboptions:
+                          area:
+                            description: Area ID, as a decimal value or in IP address format. Every area can be listed only once.
+                            type: str
+                            required: true
+                          disable:
+                            description: Disable TI-LFA in the area
+                            type: bool
+                  tie_break:
+                    description:
+                      - Repair path selection policy (C(fast-reroute per-prefix tie-break)).
+                      - A line with the same index or the same attribute replaces the old one, so both must be unique in the task.
+                      - IOS does not accept C(required) with every attribute, for example not with C(lowest-metric).
+                    type: list
+                    elements: dict
+                    suboptions:
+                      attribute:
+                        description: Repair path attribute
+                        type: str
+                        required: true
+                        choices:
+                          - broadcast-interface-disjoint
+                          - downstream
+                          - interface-disjoint
+                          - linecard-disjoint
+                          - lowest-metric
+                          - node-protecting
+                          - primary-path
+                          - secondary-path
+                          - srlg
+                      required:
+                        description: The attribute is mandatory
+                        type: bool
+                      index:
+                        description: Priority number of the attribute (1-255)
+                        type: int
+                        required: true
+          prefix_priority:
+            description: Priority of the prefixes that are protected by fast reroute
+            type: dict
+            suboptions:
+              high:
+                description: High priority prefixes
+                type: dict
+                suboptions:
+                  route_map:
+                    description: Select the high priority prefixes with a route-map (C(prefix-priority high route-map))
+                    type: str
           help:
             description: Description of the interactive help system
             type: bool

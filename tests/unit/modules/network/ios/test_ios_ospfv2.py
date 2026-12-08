@@ -1322,3 +1322,232 @@ class TestIosOspfV2Module(TestIosModule):
                 "router ospf 200",
             ],
         )
+
+    FAST_REROUTE_FULL = dedent(
+        """\
+        router ospf 200
+         router-id 192.0.2.1
+         prefix-priority high route-map FRR-TAGS
+         fast-reroute per-prefix enable area 0 prefix-priority high
+         fast-reroute per-prefix enable prefix-priority low
+         fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+         fast-reroute per-prefix remote-lfa tunnel mpls-ldp
+         fast-reroute per-prefix remote-lfa area 0 maximum-cost 200
+         fast-reroute per-prefix remote-lfa maximum-cost 100
+         fast-reroute per-prefix ti-lfa
+         fast-reroute per-prefix ti-lfa area 2 
+         fast-reroute per-prefix ti-lfa area 3 disable
+         fast-reroute per-prefix tie-break srlg required index 10
+         fast-reroute per-prefix tie-break downstream index 20
+         fast-reroute keep-all-paths
+        """,  # noqa: W291
+    )
+
+    FAST_REROUTE_FULL_TASK = {
+        "router_id": "192.0.2.1",
+        "prefix_priority": {"high": {"route_map": "FRR-TAGS"}},
+        "fast_reroute": {
+            "keep_all_paths": True,
+            "per_prefix": {
+                "enable": {
+                    "prefix_priority": "low",
+                    "areas": [{"area": "0", "prefix_priority": "high"}],
+                },
+                "remote_lfa": {
+                    "maximum_cost": 100,
+                    "tunnel_mpls_ldp": True,
+                    "areas": [{"area": "0", "maximum_cost": 200, "tunnel_mpls_ldp": True}],
+                },
+                "ti_lfa": {
+                    "set": True,
+                    "areas": [{"area": "2"}, {"area": "3", "disable": True}],
+                },
+                "tie_break": [
+                    {"attribute": "srlg", "required": True, "index": 10},
+                    {"attribute": "downstream", "index": 20},
+                ],
+            },
+        },
+    }
+
+    def test_ios_ospfv2_fast_reroute_full_parsed(self):
+        set_module_args({"running_config": self.FAST_REROUTE_FULL, "state": "parsed"})
+        result = self.execute_module(changed=False)
+        process = result["parsed"]["processes"][0]
+        self.assertEqual(process["prefix_priority"], {"high": {"route_map": "FRR-TAGS"}})
+        per_prefix = process["fast_reroute"]["per_prefix"]
+        self.assertEqual(
+            per_prefix["enable"],
+            {"prefix_priority": "low", "areas": [{"area": "0", "prefix_priority": "high"}]},
+        )
+        self.assertEqual(
+            per_prefix["remote_lfa"],
+            {
+                "maximum_cost": 100,
+                "tunnel_mpls_ldp": True,
+                "areas": [{"area": "0", "maximum_cost": 200, "tunnel_mpls_ldp": True}],
+            },
+        )
+        self.assertEqual(per_prefix["ti_lfa"]["set"], True)
+        self.assertEqual(
+            sorted(per_prefix["ti_lfa"]["areas"], key=lambda e: e["area"]),
+            [{"area": "2"}, {"area": "3", "disable": True}],
+        )
+        self.assertEqual(
+            per_prefix["tie_break"],
+            [
+                {"attribute": "srlg", "required": True, "index": 10},
+                {"attribute": "downstream", "index": 20},
+            ],
+        )
+
+    def test_ios_ospfv2_fast_reroute_full_rendered(self):
+        set_module_args(self._frr_args("rendered", self.FAST_REROUTE_FULL_TASK))
+        result = self.execute_module(changed=False)
+        expected = [line.strip() for line in self.FAST_REROUTE_FULL.splitlines() if line.strip()]
+        self.assertEqual(sorted(result["rendered"]), sorted(expected))
+
+    def test_ios_ospfv2_fast_reroute_full_idempotent(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_FULL
+        for state in ("merged", "replaced", "overridden"):
+            with self.subTest(state=state):
+                set_module_args(self._frr_args(state, self.FAST_REROUTE_FULL_TASK))
+                self.execute_module(changed=False, commands=[])
+
+    def test_ios_ospfv2_fast_reroute_full_replaced_removes_everything_else(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_FULL
+        set_module_args(self._frr_args("replaced", {"router_id": "192.0.2.1"}))
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            sorted(result["commands"]),
+            sorted(
+                [
+                    "router ospf 200",
+                    "no prefix-priority high route-map FRR-TAGS",
+                    "no fast-reroute per-prefix enable area 0 prefix-priority high",
+                    "no fast-reroute per-prefix enable prefix-priority low",
+                    "no fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp",
+                    "no fast-reroute per-prefix remote-lfa tunnel mpls-ldp",
+                    "no fast-reroute per-prefix remote-lfa area 0 maximum-cost 200",
+                    "no fast-reroute per-prefix remote-lfa maximum-cost 100",
+                    "no fast-reroute per-prefix ti-lfa",
+                    "no fast-reroute per-prefix ti-lfa area 2",
+                    "no fast-reroute per-prefix ti-lfa area 3 disable",
+                    "no fast-reroute per-prefix tie-break srlg required index 10",
+                    "no fast-reroute per-prefix tie-break downstream index 20",
+                    "no fast-reroute keep-all-paths",
+                ],
+            ),
+        )
+
+    def test_ios_ospfv2_fast_reroute_area_lines_are_replaced_in_place(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_FULL
+        set_module_args(
+            self._frr_args(
+                "merged",
+                {
+                    "fast_reroute": {
+                        "per_prefix": {
+                            "enable": {"areas": [{"area": "0", "prefix_priority": "low"}]},
+                            "remote_lfa": {"areas": [{"area": "0", "maximum_cost": 300}]},
+                            "ti_lfa": {"areas": [{"area": "3", "disable": False}]},
+                        },
+                    },
+                },
+            ),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            sorted(result["commands"]),
+            [
+                "fast-reroute per-prefix enable area 0 prefix-priority low",
+                "fast-reroute per-prefix remote-lfa area 0 maximum-cost 300",
+                "fast-reroute per-prefix ti-lfa area 3",
+                "router ospf 200",
+            ],
+        )
+
+    def test_ios_ospfv2_fast_reroute_tie_break_takeover_is_not_negated(self):
+        """A line with the same index or the same attribute replaces the old one, "no" would remove the new one."""
+        self.execute_show_command.return_value = self.FAST_REROUTE_FULL
+        for tie_break, expected in (
+            (
+                [
+                    {"attribute": "node-protecting", "index": 10},
+                    {"attribute": "downstream", "index": 20},
+                ],
+                ["fast-reroute per-prefix tie-break node-protecting index 10"],
+            ),
+            (
+                [
+                    {"attribute": "srlg", "required": True, "index": 15},
+                    {"attribute": "downstream", "index": 20},
+                ],
+                ["fast-reroute per-prefix tie-break srlg required index 15"],
+            ),
+            (
+                [{"attribute": "downstream", "index": 20}],
+                ["no fast-reroute per-prefix tie-break srlg required index 10"],
+            ),
+        ):
+            with self.subTest(tie_break=tie_break):
+                set_module_args(
+                    self._frr_args(
+                        "replaced",
+                        dict(
+                            self.FAST_REROUTE_FULL_TASK,
+                            fast_reroute={
+                                "keep_all_paths": True,
+                                "per_prefix": dict(
+                                    self.FAST_REROUTE_FULL_TASK["fast_reroute"]["per_prefix"],
+                                    tie_break=tie_break,
+                                ),
+                            },
+                        ),
+                    ),
+                )
+                result = self.execute_module(changed=True)
+                self.assertEqual(result["commands"], ["router ospf 200"] + expected)
+
+    def test_ios_ospfv2_fast_reroute_refuses_duplicates_and_line_breaks(self):
+        cases = {
+            "area must be unique": {
+                "fast_reroute": {
+                    "per_prefix": {
+                        "enable": {
+                            "areas": [
+                                {"area": "0", "prefix_priority": "low"},
+                                {"area": "0", "prefix_priority": "high"},
+                            ],
+                        },
+                    },
+                },
+            },
+            "index must be unique": {
+                "fast_reroute": {
+                    "per_prefix": {
+                        "tie_break": [
+                            {"attribute": "srlg", "index": 10},
+                            {"attribute": "downstream", "index": 10},
+                        ],
+                    },
+                },
+            },
+            "attribute must be unique": {
+                "fast_reroute": {
+                    "per_prefix": {
+                        "tie_break": [
+                            {"attribute": "srlg", "index": 10},
+                            {"attribute": "srlg", "index": 20},
+                        ],
+                    },
+                },
+            },
+            "must be a single line": {"prefix_priority": {"high": {"route_map": "A\nexit"}}},
+        }
+        for message, process in cases.items():
+            with self.subTest(message=message):
+                self.execute_show_command.return_value = ""
+                set_module_args(self._frr_args("merged", process))
+                result = self.execute_module(failed=True)
+                self.assertIn(message, result["msg"])
