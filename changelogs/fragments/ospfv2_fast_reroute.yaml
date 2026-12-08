@@ -1,3 +1,4 @@
 ---
 minor_changes:
-  - ios_ospfv2 - Add the fast_reroute option (per-prefix enable, remote-lfa, ti-lfa, tie-break and keep-all-paths) and the prefix_priority option of a process.
+  - ios_ospfv2 - Add the fast_reroute option.
+  - ios_ospfv2 - Add the prefix_priority option.
