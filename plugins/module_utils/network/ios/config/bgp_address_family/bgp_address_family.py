@@ -393,10 +393,30 @@ class Bgp_address_family(ResourceModule):
                         have_rmps["neighbor_address"] = have_nbr.get("neighbor_address")
                         have_rmps = {i: have_rmps}
                     self.compare(parsers=[i], want={i: w_rmps}, have=have_rmps)
-                # negate have entries absent from want (covers both defects)
-                for k_rmps, h_rmps in have_route_or_prefix.items():
-                    h_rmps["neighbor_address"] = have_nbr.get("neighbor_address")
-                    self.compare(parsers=[i], want={}, have={i: h_rmps})
+                self._negate_dropped(i, want_route_or_prefix, have_route_or_prefix, have_nbr)
+
+    def _negate_dropped(self, parser, want_entries, have_entries, have_nbr):
+        """Negate the route-maps or prefix-lists that are in have and absent from want.
+
+        A neighbor holds one route-map or prefix-list per direction, so one that a want entry replaces is
+        not negated: "no neighbor X route-map OLD in" would remove the NEW one that was just set.
+        """
+        wanted_directions = self._directions(want_entries)
+        for key, h_entry in have_entries.items():
+            if self._directions({key: h_entry}) & wanted_directions:
+                continue
+            h_entry["neighbor_address"] = have_nbr.get("neighbor_address")
+            self.compare(parsers=[parser], want={}, have={parser: h_entry})
+
+    @staticmethod
+    def _directions(entries):
+        """The directions (in, out) that the route-map or prefix-list entries are applied to."""
+        return {
+            direction
+            for entry in entries.values()
+            for direction in ("in", "out")
+            if entry.get(direction)
+        }
 
     def _compare_bmp_activate(self, w_neighbor, h_neighbor, w_bmp, h_bmp):
         """Compare neighbor bmp-activate.

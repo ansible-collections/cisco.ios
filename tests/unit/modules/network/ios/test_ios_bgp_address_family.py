@@ -2016,3 +2016,104 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
         set_module_args(self._bmp_af_args({"server": 3}, "merged"))
         result = self.execute_module(failed=True)
         self.assertIn("server", result["msg"])
+
+    NEIGHBOR_RENAME_CONFIG = dedent(
+        """\
+        router bgp 65000
+         address-family ipv4 vrf VRF_A
+          neighbor 192.0.2.82 activate
+          neighbor 192.0.2.82 prefix-list OLD-PL-IN in
+          neighbor 192.0.2.82 route-map OLD-IN in
+          neighbor 192.0.2.82 route-map OLD-OUT out
+        """,
+    )
+
+    def _rename_args(self, state, neighbor):
+        neighbor = dict({"neighbor_address": "192.0.2.82", "activate": True}, **neighbor)
+        return {
+            "config": {
+                "as_number": "65000",
+                "address_family": [{"afi": "ipv4", "vrf": "VRF_A", "neighbors": [neighbor]}],
+            },
+            "state": state,
+        }
+
+    def test_ios_bgp_address_family_route_map_rename_does_not_remove_the_new_one(self):
+        """A neighbor holds one route-map per direction: no neighbor X route-map OLD would remove the NEW one."""
+        for state in ("replaced", "overridden"):
+            with self.subTest(state=state):
+                self.execute_show_command.return_value = self.NEIGHBOR_RENAME_CONFIG
+                set_module_args(
+                    self._rename_args(
+                        state,
+                        {
+                            "prefix_lists": [{"name": "OLD-PL-IN", "in": True}],
+                            "route_maps": [
+                                {"name": "NEW-IN", "in": True},
+                                {"name": "NEW-OUT", "out": True},
+                            ],
+                        },
+                    ),
+                )
+                result = self.execute_module(changed=True)
+                self.assertEqual(
+                    sorted(result["commands"][2:-1]),
+                    [
+                        "neighbor 192.0.2.82 route-map NEW-IN in",
+                        "neighbor 192.0.2.82 route-map NEW-OUT out",
+                    ],
+                )
+                self.assertFalse([c for c in result["commands"] if c.startswith("no ")])
+
+    def test_ios_bgp_address_family_route_map_rename_one_direction_removes_the_other(self):
+        self.execute_show_command.return_value = self.NEIGHBOR_RENAME_CONFIG
+        set_module_args(
+            self._rename_args(
+                "replaced",
+                {
+                    "prefix_lists": [{"name": "OLD-PL-IN", "in": True}],
+                    "route_maps": [{"name": "NEW-IN", "in": True}],
+                },
+            ),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"][2:-1],
+            [
+                "neighbor 192.0.2.82 route-map NEW-IN in",
+                "no neighbor 192.0.2.82 route-map OLD-OUT out",
+            ],
+        )
+
+    def test_ios_bgp_address_family_prefix_list_rename_does_not_remove_the_new_one(self):
+        self.execute_show_command.return_value = self.NEIGHBOR_RENAME_CONFIG
+        set_module_args(
+            self._rename_args(
+                "replaced",
+                {
+                    "prefix_lists": [{"name": "NEW-PL-IN", "in": True}],
+                    "route_maps": [
+                        {"name": "OLD-IN", "in": True},
+                        {"name": "OLD-OUT", "out": True},
+                    ],
+                },
+            ),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"][2:-1],
+            ["neighbor 192.0.2.82 prefix-list NEW-PL-IN in"],
+        )
+
+    def test_ios_bgp_address_family_route_map_dropped_is_still_removed(self):
+        self.execute_show_command.return_value = self.NEIGHBOR_RENAME_CONFIG
+        set_module_args(self._rename_args("replaced", {}))
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            sorted(result["commands"][2:-1]),
+            [
+                "no neighbor 192.0.2.82 prefix-list OLD-PL-IN in",
+                "no neighbor 192.0.2.82 route-map OLD-IN in",
+                "no neighbor 192.0.2.82 route-map OLD-OUT out",
+            ],
+        )

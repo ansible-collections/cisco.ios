@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ios_bgp_address_family - Do not remove the new neighbor route-map or prefix-list when one is renamed with replaced or overridden state.
