@@ -61,7 +61,7 @@ class Bgp_address_familyTemplate(NetworkTemplate):
             ),
             "setval": "address-family"
             "{{ (' ' + afi) if afi is defined else '' }}"
-            "{{ (' ' + safi) if safi is defined else '' }}"
+            "{{ (' ' + safi) if (safi is defined and not (safi == 'unicast' and vrf is defined)) else '' }}"
             "{{ (' vrf ' + vrf) if vrf is defined else '' }}",
             "result": {
                 "address_family": {

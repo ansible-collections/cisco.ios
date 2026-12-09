@@ -193,7 +193,7 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
         )
         commands = [
             "router bgp 65000",
-            "address-family ipv4 unicast vrf blue",
+            "address-family ipv4 vrf blue",
             "neighbor 192.0.3.1 remote-as 65001",
             "neighbor 192.0.3.1 password 7 021E015232511520495706",
             "neighbor 192.0.3.1 prefix-list PREFIX-OUT out",
@@ -1943,7 +1943,7 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
             result["commands"],
             [
                 "router bgp 65000",
-                "address-family ipv4 unicast vrf VRF_A",
+                "address-family ipv4 vrf VRF_A",
                 "no neighbor 192.0.2.50 bmp-activate",
                 "neighbor 192.0.2.50 bmp-activate server 1 server 2 server 3",
                 "exit-address-family",
@@ -1961,7 +1961,7 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
             result["commands"],
             [
                 "router bgp 65000",
-                "address-family ipv4 unicast vrf VRF_A",
+                "address-family ipv4 vrf VRF_A",
                 "no neighbor 192.0.2.50 bmp-activate",
                 "exit-address-family",
             ],
@@ -1990,7 +1990,7 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
             result["commands"],
             [
                 "router bgp 65000",
-                "address-family ipv4 unicast vrf VRF_A",
+                "address-family ipv4 vrf VRF_A",
                 "no neighbor 192.0.2.50 bmp-activate",
                 "exit-address-family",
             ],
@@ -2016,3 +2016,110 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
         set_module_args(self._bmp_af_args({"server": 3}, "merged"))
         result = self.execute_module(failed=True)
         self.assertIn("server", result["msg"])
+
+    def test_ios_bgp_address_family_vrf_unicast_rendered(self):
+        """Regression — IOS-XE rejects "address-family ipv4 unicast vrf X"
+        with "% Invalid input detected". The setval previously always
+        included safi, producing that invalid command whenever vrf was set
+        with the default (unicast) safi. The correct form omits "unicast"
+        when vrf is present."""
+        set_module_args(
+            dict(
+                config=dict(
+                    as_number="65000",
+                    address_family=[
+                        dict(
+                            afi="ipv4",
+                            safi="unicast",
+                            vrf="TEST_VRF",
+                            neighbors=[
+                                dict(
+                                    neighbor_address="172.19.10.255",
+                                    remote_as="300",
+                                    activate=True,
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="rendered",
+            ),
+        )
+        commands = [
+            "router bgp 65000",
+            "address-family ipv4 vrf TEST_VRF",
+            "neighbor 172.19.10.255 remote-as 300",
+            "neighbor 172.19.10.255 activate",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=False)
+        self.assertEqual(result["rendered"], commands)
+
+    def test_ios_bgp_address_family_vrf_non_unicast_safi_rendered(self):
+        """A non-default safi (e.g. multicast) must still be rendered
+        alongside vrf — only the default "unicast" safi is suppressed."""
+        set_module_args(
+            dict(
+                config=dict(
+                    as_number="65000",
+                    address_family=[
+                        dict(
+                            afi="ipv4",
+                            safi="multicast",
+                            vrf="TEST_VRF",
+                            neighbors=[
+                                dict(
+                                    neighbor_address="172.19.10.255",
+                                    remote_as="300",
+                                    activate=True,
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="rendered",
+            ),
+        )
+        commands = [
+            "router bgp 65000",
+            "address-family ipv4 multicast vrf TEST_VRF",
+            "neighbor 172.19.10.255 remote-as 300",
+            "neighbor 172.19.10.255 activate",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=False)
+        self.assertEqual(result["rendered"], commands)
+
+    def test_ios_bgp_address_family_no_vrf_unicast_still_rendered(self):
+        """Without vrf, "unicast" must still be rendered as before —
+        the suppression only applies when vrf is also present."""
+        set_module_args(
+            dict(
+                config=dict(
+                    as_number="65000",
+                    address_family=[
+                        dict(
+                            afi="ipv4",
+                            safi="unicast",
+                            neighbors=[
+                                dict(
+                                    neighbor_address="172.19.10.255",
+                                    remote_as="300",
+                                    activate=True,
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="rendered",
+            ),
+        )
+        commands = [
+            "router bgp 65000",
+            "address-family ipv4 unicast",
+            "neighbor 172.19.10.255 remote-as 300",
+            "neighbor 172.19.10.255 activate",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=False)
+        self.assertEqual(result["rendered"], commands)
