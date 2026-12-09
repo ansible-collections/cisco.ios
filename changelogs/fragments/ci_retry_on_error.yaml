@@ -1,0 +1,2 @@
+trivial:
+  - Retry a failed integration test target once in the CI, so that a one-off error of the lab device does not fail the whole job.
