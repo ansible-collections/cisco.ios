@@ -638,3 +638,110 @@ class TestIosOspfInterfacesModule(TestIosModule):
             },
         ]
         self.assertEqual(parsed_list, result["parsed"])
+
+    FAST_REROUTE_CONFIG = dedent(
+        """\
+        interface GigabitEthernet0/2
+         ip ospf 10 area 20
+         ip ospf fast-reroute per-prefix protection disable
+         ip ospf fast-reroute per-prefix candidate disable
+        interface GigabitEthernet0/3
+         ip ospf 10 area 20
+        """,
+    )
+
+    def _frr_args(self, state, per_prefix, name="GigabitEthernet0/2"):
+        return {
+            "config": [
+                {
+                    "name": name,
+                    "address_family": [{"afi": "ipv4", "fast_reroute": {"per_prefix": per_prefix}}],
+                },
+            ],
+            "state": state,
+        }
+
+    def test_ios_ospf_interfaces_fast_reroute_parsed_and_gathered(self):
+        set_module_args({"running_config": self.FAST_REROUTE_CONFIG, "state": "parsed"})
+        result = self.execute_module(changed=False)
+        by_name = {entry["name"]: entry for entry in result["parsed"]}
+        self.assertEqual(
+            by_name["GigabitEthernet0/2"]["address_family"][0]["fast_reroute"],
+            {"per_prefix": {"candidate_disable": True, "protection_disable": True}},
+        )
+        self.assertNotIn("fast_reroute", by_name["GigabitEthernet0/3"]["address_family"][0])
+
+    def test_ios_ospf_interfaces_fast_reroute_merged(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        set_module_args(
+            self._frr_args(
+                "merged",
+                {"candidate_disable": True, "protection_disable": True},
+                name="GigabitEthernet0/3",
+            ),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            sorted(result["commands"]),
+            [
+                "interface GigabitEthernet0/3",
+                "ip ospf fast-reroute per-prefix candidate disable",
+                "ip ospf fast-reroute per-prefix protection disable",
+            ],
+        )
+
+    def test_ios_ospf_interfaces_fast_reroute_idempotent(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        for state in ("merged", "replaced"):
+            with self.subTest(state=state):
+                args = self._frr_args(
+                    state,
+                    {"candidate_disable": True, "protection_disable": True},
+                )
+                args["config"][0]["address_family"][0].update(
+                    {"process": {"id": 10, "area_id": "20"}},
+                )
+                set_module_args(args)
+                self.execute_module(changed=False, commands=[])
+
+    def test_ios_ospf_interfaces_fast_reroute_false_and_replaced(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        set_module_args(self._frr_args("merged", {"candidate_disable": False}))
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            [
+                "interface GigabitEthernet0/2",
+                "no ip ospf fast-reroute per-prefix candidate disable",
+            ],
+        )
+        args = self._frr_args("replaced", {"protection_disable": True})
+        args["config"][0]["address_family"][0].update({"process": {"id": 10, "area_id": "20"}})
+        set_module_args(args)
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            [
+                "interface GigabitEthernet0/2",
+                "no ip ospf fast-reroute per-prefix candidate disable",
+            ],
+        )
+
+    def test_ios_ospf_interfaces_fast_reroute_deleted_and_rendered(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        set_module_args({"config": [{"name": "GigabitEthernet0/2"}], "state": "deleted"})
+        result = self.execute_module(changed=True)
+        self.assertIn("no ip ospf fast-reroute per-prefix candidate disable", result["commands"])
+        self.assertIn("no ip ospf fast-reroute per-prefix protection disable", result["commands"])
+        set_module_args(
+            self._frr_args("rendered", {"candidate_disable": True, "protection_disable": True}),
+        )
+        result = self.execute_module(changed=False)
+        self.assertEqual(
+            sorted(result["rendered"]),
+            [
+                "interface GigabitEthernet0/2",
+                "ip ospf fast-reroute per-prefix candidate disable",
+                "ip ospf fast-reroute per-prefix protection disable",
+            ],
+        )

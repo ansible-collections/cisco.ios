@@ -107,6 +107,8 @@ class Ospf_interfaces(ResourceModule):
             "database_filter",
             "dead_interval",
             "demand_circuit",
+            "fast_reroute.per_prefix.candidate_disable",
+            "fast_reroute.per_prefix.protection_disable",
             "flood_reduction",
             "hello_interval",
             "lls",
