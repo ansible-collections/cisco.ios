@@ -134,7 +134,9 @@ class TrackObjects(ResourceModule):
         else:
             return None
         for key, item in items:
-            sub = path if isinstance(value, list) else ("%s.%s" % (path, key) if path else key)
+            sub = path
+            if isinstance(value, dict):
+                sub = "%s.%s" % (path, key) if path else key
             found = self._find_line_break(item, sub)
             if found:
                 return found

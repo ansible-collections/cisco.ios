@@ -25,6 +25,7 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.r
 
 
 _OBJ_ID = "{{ object_id }}"
+_OBJ_ID_INT = "{{ object_id | int }}"
 
 
 def _ip_route_header(data):
@@ -47,7 +48,7 @@ class TrackObjectsTemplate(NetworkTemplate):
             "name": "object_id",
             "getval": re.compile(r"^track\s(?P<object_id>\d+)$"),
             "setval": "track {{ object_id }}",
-            "result": {_OBJ_ID: {"object_id": "{{ object_id | int }}"}},
+            "result": {_OBJ_ID: {"object_id": _OBJ_ID_INT}},
             "shared": True,
         },
         {
@@ -61,7 +62,7 @@ class TrackObjectsTemplate(NetworkTemplate):
                       "{{ 'line-protocol' if interface.parameter == 'line_protocol' else 'ip routing' }}",
             "result": {
                 _OBJ_ID: {
-                    "object_id": "{{ object_id | int }}",
+                    "object_id": _OBJ_ID_INT,
                     "interface": {
                         "name": "{{ name }}",
                         "parameter": "{{ 'line_protocol' if parameter == 'line-protocol' else 'ip_routing' }}",
@@ -80,7 +81,7 @@ class TrackObjectsTemplate(NetworkTemplate):
             "setval": "track {{ object_id }} ip sla {{ ip_sla.operation_id }} {{ ip_sla.parameter }}",
             "result": {
                 _OBJ_ID: {
-                    "object_id": "{{ object_id | int }}",
+                    "object_id": _OBJ_ID_INT,
                     "ip_sla": {
                         "operation_id": "{{ operation_id | int }}",
                         "parameter": "{{ parameter }}",
@@ -102,7 +103,7 @@ class TrackObjectsTemplate(NetworkTemplate):
             "setval": _ip_route_header,
             "result": {
                 _OBJ_ID: {
-                    "object_id": "{{ object_id | int }}",
+                    "object_id": _OBJ_ID_INT,
                     "ip_route": {"prefix": "{{ prefix }}", "mask": "{{ mask }}"},
                 },
             },
@@ -116,7 +117,7 @@ class TrackObjectsTemplate(NetworkTemplate):
             "setval": "track {{ object_id }} list boolean {{ boolean_list.operator }}",
             "result": {
                 _OBJ_ID: {
-                    "object_id": "{{ object_id | int }}",
+                    "object_id": _OBJ_ID_INT,
                     "boolean_list": {"operator": "{{ operator }}"},
                 },
             },
@@ -128,7 +129,7 @@ class TrackObjectsTemplate(NetworkTemplate):
             "name": "unsupported_type",
             "getval": re.compile(r"^track\s(?P<object_id>\d+)\s\S.*$"),
             "setval": "",
-            "result": {_OBJ_ID: {"object_id": "{{ object_id | int }}", "unsupported": True}},
+            "result": {_OBJ_ID: {"object_id": _OBJ_ID_INT, "unsupported": True}},
             "shared": True,
         },
         {
