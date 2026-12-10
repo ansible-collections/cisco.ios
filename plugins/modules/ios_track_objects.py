@@ -32,7 +32,7 @@ options:
     elements: dict
     suboptions:
       object_id:
-        description: Tracked object number (1-1000), it can be listed only once in the task.
+        description: Number of the tracked object (1-1000). It must be unique, the module fails if an object ID is listed twice.
         type: int
         required: true
       interface:
@@ -95,7 +95,7 @@ options:
             elements: dict
             suboptions:
               object_id:
-                description: Number of the tracked object, it can be listed only once in the list.
+                description: Number of the tracked object. It must be unique in the list, the module fails if an object ID is listed twice.
                 type: int
                 required: true
               negate:

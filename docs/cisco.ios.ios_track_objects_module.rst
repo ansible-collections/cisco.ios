@@ -122,7 +122,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Number of the tracked object, it can be listed only once in the list.</div>
+                        <div>Number of the tracked object. It must be unique in the list, the module fails if an object ID is listed twice.</div>
                 </td>
             </tr>
 
@@ -383,7 +383,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Tracked object number (1-1000), it can be listed only once in the task.</div>
+                        <div>Number of the tracked object (1-1000). It must be unique, the module fails if an object ID is listed twice.</div>
                 </td>
             </tr>
 
