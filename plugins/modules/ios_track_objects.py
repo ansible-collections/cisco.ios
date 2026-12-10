@@ -25,6 +25,13 @@ notes:
   - Tested against Cisco IOS XE Software, Version 17.12.4 and 17.18.4 on a Catalyst 9300.
   - This module works with connection C(network_cli).
     See U(https://docs.ansible.com/ansible/latest/network/user_guide/platform_ios.html)
+  - Managed tracked object types are C(interface) (C(line-protocol) and C(ip routing)),
+    C(ip sla) (C(reachability) and C(state)), C(ip route ... reachability) and C(list boolean).
+  - Unmanaged types and global commands (such as C(ip route ... metric threshold), C(list threshold),
+    C(track timer), C(track resolution), C(ipv6 route), C(ipv6 sla), C(interface ... ipv6 routing),
+    C(bfd), C(stub-object) and C(application)) are ignored with a warning and are never removed by
+    I(state=overridden) or I(state=deleted) without I(config). An unmanaged object can still be
+    removed by naming its I(object_id) explicitly with I(state=deleted).
 options:
   config:
     description: A list of tracked objects.
@@ -32,7 +39,7 @@ options:
     elements: dict
     suboptions:
       object_id:
-        description: Number of the tracked object (1-1000). It must be unique, the module fails if an object ID is listed twice.
+        description: Tracked object number (1-1000), unique object ID.
         type: int
         required: true
       interface:
@@ -95,7 +102,7 @@ options:
             elements: dict
             suboptions:
               object_id:
-                description: Number of the tracked object. It must be unique in the list, the module fails if an object ID is listed twice.
+                description: Number of the tracked object, unique object ID in the list.
                 type: int
                 required: true
               negate:
@@ -123,10 +130,17 @@ options:
   state:
     description:
       - The state the configuration should be left in.
-      - With state I(merged), the provided configuration is added to the existing one. Nothing is removed.
-      - With state I(replaced), every object named in the task is made to match exactly. Objects not named are left alone.
-      - With state I(overridden), the device is made to match the task exactly, objects not named are removed.
-      - With state I(deleted), the objects named in the task are removed. Without I(config) all supported objects are removed.
+      - With state I(merged), the provided configuration is merged with the existing configuration.
+        Existing attributes not specified are preserved; however, changing an object's tracked type
+        requires IOS to delete and recreate the object (C(no track N)) and emits a warning.
+      - With state I(replaced), the configuration of each specified object is replaced with the
+        provided configuration. Unspecified objects are left unchanged.
+      - With state I(overridden), all managed tracked objects on the device are overridden with the
+        provided configuration; unspecified objects are removed, except objects of a type this module
+        does not manage.
+      - With state I(deleted), the objects specified in I(config) are removed (including unmanaged
+        objects if named explicitly). Without I(config), all managed objects are removed and
+        unmanaged objects are left unchanged.
       - With state I(gathered), the configuration is read from the device and returned in I(gathered).
       - With state I(rendered), the task configuration is returned as device commands in I(rendered)
         without connecting to the device.

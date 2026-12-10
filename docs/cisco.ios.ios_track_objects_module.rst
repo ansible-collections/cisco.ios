@@ -122,7 +122,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Number of the tracked object. It must be unique in the list, the module fails if an object ID is listed twice.</div>
+                        <div>Number of the tracked object, unique object ID in the list.</div>
                 </td>
             </tr>
 
@@ -383,7 +383,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Number of the tracked object (1-1000). It must be unique, the module fails if an object ID is listed twice.</div>
+                        <div>Tracked object number (1-1000), unique object ID.</div>
                 </td>
             </tr>
 
@@ -426,10 +426,10 @@ Parameters
                 </td>
                 <td>
                         <div>The state the configuration should be left in.</div>
-                        <div>With state <em>merged</em>, the provided configuration is added to the existing one. Nothing is removed.</div>
-                        <div>With state <em>replaced</em>, every object named in the task is made to match exactly. Objects not named are left alone.</div>
-                        <div>With state <em>overridden</em>, the device is made to match the task exactly, objects not named are removed.</div>
-                        <div>With state <em>deleted</em>, the objects named in the task are removed. Without <em>config</em> all supported objects are removed.</div>
+                        <div>With state <em>merged</em>, the provided configuration is merged with the existing configuration. Existing attributes not specified are preserved; however, changing an object&#x27;s tracked type requires IOS to delete and recreate the object (<code>no track N</code>) and emits a warning.</div>
+                        <div>With state <em>replaced</em>, the configuration of each specified object is replaced with the provided configuration. Unspecified objects are left unchanged.</div>
+                        <div>With state <em>overridden</em>, all managed tracked objects on the device are overridden with the provided configuration; unspecified objects are removed, except objects of a type this module does not manage.</div>
+                        <div>With state <em>deleted</em>, the objects specified in <em>config</em> are removed (including unmanaged objects if named explicitly). Without <em>config</em>, all managed objects are removed and unmanaged objects are left unchanged.</div>
                         <div>With state <em>gathered</em>, the configuration is read from the device and returned in <em>gathered</em>.</div>
                         <div>With state <em>rendered</em>, the task configuration is returned as device commands in <em>rendered</em> without connecting to the device.</div>
                         <div>With state <em>parsed</em>, <em>running_config</em> is returned as structured data in <em>parsed</em>.</div>
@@ -445,6 +445,8 @@ Notes
 .. note::
    - Tested against Cisco IOS XE Software, Version 17.12.4 and 17.18.4 on a Catalyst 9300.
    - This module works with connection ``network_cli``. See https://docs.ansible.com/ansible/latest/network/user_guide/platform_ios.html
+   - Managed tracked object types are ``interface`` (``line-protocol`` and ``ip routing``), ``ip sla`` (``reachability`` and ``state``), ``ip route ... reachability`` and ``list boolean``.
+   - Unmanaged types and global commands (such as ``ip route ... metric threshold``, ``list threshold``, ``track timer``, ``track resolution``, ``ipv6 route``, ``ipv6 sla``, ``interface ... ipv6 routing``, ``bfd``, ``stub-object`` and ``application``) are ignored with a warning and are never removed by *state=overridden* or *state=deleted* without *config*. An unmanaged object can still be removed by naming its *object_id* explicitly with *state=deleted*.
 
 
 

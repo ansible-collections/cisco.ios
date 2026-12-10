@@ -81,9 +81,7 @@ class TrackObjects(ResourceModule):
         haved = self._by_id(self.have)
 
         if self.state == "deleted":
-            for obj_id in wantd or haved:
-                if obj_id in haved:
-                    self._remove(obj_id)
+            self._deleted(wantd, haved)
             return
 
         if self.state == "overridden":
@@ -91,9 +89,18 @@ class TrackObjects(ResourceModule):
                 if obj_id not in wantd:
                     self._remove(obj_id)
 
-        # keep the order of the task, it makes the commands deterministic
+        # Keep task ordering so emitted commands are deterministic.
         for obj_id, want in wantd.items():
             self._compare_object(want, haved.get(obj_id, {}))
+
+    def _deleted(self, wantd, haved):
+        if wantd:
+            unsupported = getattr(self._module, "_ios_track_objects_unsupported_ids", set())
+            targets = [obj_id for obj_id in wantd if obj_id in haved or obj_id in unsupported]
+        else:
+            targets = list(haved)
+        for obj_id in targets:
+            self._remove(obj_id)
 
     def _validate(self, objects):
         """Refuse a task that cannot be sent as it is written.
@@ -124,19 +131,21 @@ class TrackObjects(ResourceModule):
                 )
 
     def _find_line_break(self, value, path=""):
-        """Return the name of the first option holding a line break, or None."""
+        """Return the dotted option path of the first string containing a line break, or None."""
         if isinstance(value, str):
             return path if "\n" in value or "\r" in value else None
         if isinstance(value, dict):
-            items = value.items()
-        elif isinstance(value, list):
-            items = enumerate(value)
-        else:
-            return None
-        for key, item in items:
-            sub = path
-            if isinstance(value, dict):
-                sub = "%s.%s" % (path, key) if path else key
+            return self._find_line_break_in_dict(value, path)
+        if isinstance(value, list):
+            for item in value:
+                found = self._find_line_break(item, path)
+                if found:
+                    return found
+        return None
+
+    def _find_line_break_in_dict(self, mapping, path):
+        for key, item in mapping.items():
+            sub = "%s.%s" % (path, key) if path else key
             found = self._find_line_break(item, sub)
             if found:
                 return found
@@ -160,31 +169,17 @@ class TrackObjects(ResourceModule):
         return self._tmplt.render(obj, kind, False)
 
     def _compare_object(self, want, have):
-        obj_id = want["object_id"]
-        want_type = _type(want)
-
-        if self.state == "merged" and not want_type:
-            # nothing says what to track, keep what is on the device
-            want = {**have, **{k: v for k, v in want.items() if v}} if have else want
-            want_type = _type(want)
-        if not want_type:
-            reason = "it does not exist on the device" if not have else "with state %s" % self.state
-            self._module.fail_json(
-                msg="The type of tracked object %s (interface, ip_sla, ip_route or boolean_list) is required, %s."
-                % (obj_id, reason),
-            )
+        want, want_type = self._resolve_type(want, have)
 
         begin = len(self.commands)
         if have and _type(have) != want_type:
-            # IOS: "Cannot change tracked object - delete old config first"
-            self._remove(obj_id)
-            have = {}
+            want, have = self._recreate_object(want, have, want_type)
             begin = len(self.commands)
 
         if self.state == "merged" and have:
             want = self._merge(want, have)
 
-        # what is tracked is changed in place as long as the kind stays the same
+        # Changes within the same tracked type are applied in place without deleting the object.
         header_changed = not have or self._header(have) != self._header(want)
 
         self._compare_route_vrf(want, have)
@@ -195,6 +190,37 @@ class TrackObjects(ResourceModule):
             self.commands.insert(begin, self._header(want))
         elif len(self.commands) != begin:
             self.commands.insert(begin, self._tmplt.render(want, "object_id", False))
+
+    def _resolve_type(self, want, have):
+        obj_id = want["object_id"]
+        want_type = _type(want)
+        if self.state == "merged" and not want_type and have:
+            # Keep the existing tracked type when the task only updates attributes like delay.
+            want = {**have, **{k: v for k, v in want.items() if v}}
+            want_type = _type(want)
+        if not want_type:
+            reason = (
+                "object does not exist on the device" if not have else "with state %s" % self.state
+            )
+            self._module.fail_json(
+                msg="Tracked object %s requires a type (interface, ip_sla, ip_route, or boolean_list): %s."
+                % (obj_id, reason),
+            )
+        return want, want_type
+
+    def _recreate_object(self, want, have, want_type):
+        """Delete an existing tracked object before recreating it with a different type."""
+        obj_id = want["object_id"]
+        if self.state == "merged":
+            self.warnings.append(
+                "Tracked object %s changed type from %s to %s under state merged; "
+                "IOS requires deleting and recreating the object (no track %s)."
+                % (obj_id, _type(have), want_type, obj_id),
+            )
+            if have.get("delay"):
+                want = {**want, "delay": {**have["delay"], **(want.get("delay") or {})}}
+        self._remove(obj_id)
+        return want, {}
 
     @staticmethod
     def _merge(want, have):
@@ -242,10 +268,12 @@ class TrackObjects(ResourceModule):
             o["object_id"]: bool(o.get("negate"))
             for o in (have.get("boolean_list") or {}).get("objects", [])
         }
-        for member, negate in have_members.items():
+        for member in have_members:
             # a member that stays in the list is changed by adding it again, "object N" replaces "object N not"
             if member not in want_members and self.state != "merged":
-                self.commands.append("no object %s" % member)
+                self.commands.append(
+                    self._tmplt.render({"member": member}, "boolean_object", True),
+                )
         for member, negate in want_members.items():
             if have_members.get(member) != negate or member not in have_members:
                 self.commands.append(

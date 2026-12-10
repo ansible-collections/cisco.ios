@@ -198,7 +198,7 @@ class TestIosTrackObjectsModule(TestIosModule):
             {"config": [{"object_id": 7, "delay": {"up": 5}}], "state": "merged"},
             failed=True,
         )
-        self.assertIn("tracked object 7", result["msg"])
+        self.assertIn("Tracked object 7", result["msg"])
 
     def test_ios_track_objects_replaced_drops_what_is_not_in_the_task(self):
         # delay down is dropped: IOS keeps it on "delay up", so it is cleared first
@@ -438,6 +438,92 @@ class TestIosTrackObjectsModule(TestIosModule):
             },
         )
         self.assertEqual(result["commands"], ["track 1 ip sla 1 state"])
+
+    def test_ios_track_objects_deleted_explicit_unsupported_object(self):
+        running = dedent(
+            """\
+            track 4 ip route 192.0.2.0 255.255.255.0 metric threshold
+             delay down 30
+            track 6 ip sla 6 state
+            """,
+        )
+        result = self._run(
+            running,
+            {"config": [{"object_id": 4}], "state": "deleted"},
+        )
+        self.assertEqual(result["commands"], ["no track 4"])
+
+    def test_ios_track_objects_deleted_all_leaves_unsupported_object(self):
+        running = dedent(
+            """\
+            track 4 ip route 192.0.2.0 255.255.255.0 metric threshold
+             delay down 30
+            track 6 ip sla 6 state
+            """,
+        )
+        result = self._run(running, {"state": "deleted"})
+        self.assertEqual(result["commands"], ["no track 6"])
+
+    def test_ios_track_objects_unsupported_warning_emitted_once_on_change(self):
+        running = dedent(
+            """\
+            track 4 ip route 192.0.2.0 255.255.255.0 metric threshold
+            track 6 ip sla 6 state
+            """,
+        )
+        self.execute_show_command.return_value = running
+        set_module_args(
+            {
+                "config": [{"object_id": 6, "delay": {"up": 15}}],
+                "state": "merged",
+            },
+        )
+        with patch.object(ios_track_objects.AnsibleModule, "warn") as warn:
+            result = self.execute_module(changed=True)
+        self.assertEqual(result["commands"], ["track 6", "delay up 15"])
+        warn.assert_called_once()
+        self.assertIn("4", warn.call_args[0][0])
+
+    def test_ios_track_objects_merged_recreates_when_kind_changes(self):
+        self.execute_show_command.return_value = RUNNING
+        set_module_args(
+            {
+                "config": [
+                    {"object_id": 2, "ip_sla": {"operation_id": 9, "parameter": "state"}},
+                ],
+                "state": "merged",
+            },
+        )
+        with patch.object(ios_track_objects.AnsibleModule, "warn") as warn:
+            result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            ["no track 2", "track 2 ip sla 9 state", "delay down 10 up 5"],
+        )
+        warn.assert_called_once()
+        self.assertIn("no track 2", warn.call_args[0][0])
+
+    def test_ios_track_objects_merged_recreate_merges_delay(self):
+        self.execute_show_command.return_value = RUNNING
+        set_module_args(
+            {
+                "config": [
+                    {
+                        "object_id": 2,
+                        "ip_sla": {"operation_id": 9, "parameter": "state"},
+                        "delay": {"up": 20},
+                    },
+                ],
+                "state": "merged",
+            },
+        )
+        with patch.object(ios_track_objects.AnsibleModule, "warn") as warn:
+            result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            ["no track 2", "track 2 ip sla 9 state", "delay down 10 up 20"],
+        )
+        warn.assert_called_once()
 
     def test_ios_track_objects_duplicate_object_id_fails(self):
         for state in ("merged", "replaced", "overridden", "deleted", "rendered"):
