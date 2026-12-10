@@ -436,3 +436,11 @@ parsed:
           - activate: true
             neighbor_address: 198.51.110.212
     as_number: "65536"
+
+vrf_unicast_syntax:
+  commands:
+    - router bgp 65000
+    - address-family ipv4 vrf TEST_VRF_UNICAST
+    - neighbor 172.19.10.255 remote-as 300
+    - neighbor 172.19.10.255 activate
+    - exit-address-family
