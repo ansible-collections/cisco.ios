@@ -104,7 +104,11 @@ class L2_interfaces(ResourceModule):
 
         # if state is merged, merge want onto have and then compare
         if self.state == "merged":
+            raw_wantd = {
+                k: v.get("spanning_tree") for k, v in wantd.items() if v.get("spanning_tree")
+            }
             wantd = dict_merge(haved, wantd)
+            self._replace_atomic_spanning_tree(wantd, raw_wantd)
 
         # if state is deleted, empty out wantd and set haved to wantd
         if self.state == "deleted":
@@ -204,6 +208,22 @@ class L2_interfaces(ResourceModule):
                         vlan_list_to_range(sorted(cmd_always)),
                     ),
                 )
+
+    @staticmethod
+    def _replace_atomic_spanning_tree(wantd, raw_wantd):
+        """Replace mutually exclusive spanning-tree sub-dicts wholesale under merged.
+
+        Each of bpdufilter, bpduguard, and portfast renders a single CLI command
+        (e.g. ``spanning-tree portfast disable`` vs ``spanning-tree portfast trunk``),
+        so dict_merge must not keep stale keys from have when the task specifies a new value.
+        """
+        for name, stp in raw_wantd.items():
+            target = wantd.get(name, {}).get("spanning_tree")
+            if not target:
+                continue
+            for key in ("bpdufilter", "bpduguard", "portfast"):
+                if key in stp:
+                    target[key] = stp[key]
 
     def process_list_attrs(self, param):
         if param:
