@@ -25,16 +25,19 @@ notes:
   - Tested against Cisco IOS XE Software, Version 17.12.4 and 17.18.4 on a Catalyst 9300.
   - This module works with connection C(network_cli).
     See U(https://docs.ansible.com/ansible/latest/network/user_guide/platform_ios.html)
+  - Manages legacy C(authentication ...), C(dot1x ...), and C(mab) interface commands.
+    IBNS 2.0 C(access-session ...) commands and C(mab eap) are not managed and are left unchanged.
 options:
   config:
-    description: A list of 802.1X and MAB configurations of interfaces. An interface must be listed only once, and no value may contain a line break.
+    description:
+      - A list of 802.1X and MAB interface configurations.
+      - Interface names must be unique (short and full names refer to the same interface), and
+        string values must be single-line.
     type: list
     elements: dict
     suboptions:
       name:
-        description:
-          - Full name of the interface, for example C(GigabitEthernet1/0/1). C(Gi1/0/1) is accepted too.
-          - The module fails when the same interface (short or full name) is listed more than once.
+        description: Unique interface name, for example C(GigabitEthernet1/0/1) or C(Gi1/0/1).
         type: str
         required: true
       mab:
@@ -173,13 +176,14 @@ options:
   state:
     description:
       - The state the configuration should be left in.
-      - With state I(merged), the provided options are added to the existing ones. Nothing is removed.
-      - With state I(replaced), the interfaces named in the task are made to match exactly, options
-        not in the task are removed. Interfaces not named are left alone.
-      - With state I(overridden), the device is made to match the task exactly, the 802.1X and MAB
-        options of interfaces not named in the task are removed.
-      - With state I(deleted), the 802.1X and MAB options of the interfaces named in the task are removed.
-        Without I(config) the options of all interfaces are removed.
+      - With state I(merged), the provided options are merged with the existing configuration.
+        Unspecified options are preserved; setting a boolean option to C(false) removes it.
+      - With state I(replaced), the interfaces named in the task are replaced with the provided
+        configuration; unspecified options on those interfaces are removed. Other interfaces are left unchanged.
+      - With state I(overridden), all interfaces on the device are overridden with the provided
+        configuration; managed 802.1X and MAB options on unspecified interfaces are removed.
+      - With state I(deleted), managed 802.1X and MAB options on the interfaces named in the task
+        are removed. Without I(config), managed options on all interfaces are removed.
       - With state I(gathered), the configuration is read from the device and returned in I(gathered).
         Interfaces without 802.1X or MAB options are not returned.
       - With state I(rendered), the task configuration is returned as device commands in I(rendered)

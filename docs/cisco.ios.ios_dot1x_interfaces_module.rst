@@ -46,7 +46,8 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>A list of 802.1X and MAB configurations of interfaces. An interface must be listed only once, and no value may contain a line break.</div>
+                        <div>A list of 802.1X and MAB interface configurations.</div>
+                        <div>Interface names must be unique (short and full names refer to the same interface), and string values must be single-line.</div>
                 </td>
             </tr>
                                 <tr>
@@ -712,8 +713,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Full name of the interface, for example <code>GigabitEthernet1/0/1</code>. <code>Gi1/0/1</code> is accepted too.</div>
-                        <div>The module fails when the same interface (short or full name) is listed more than once.</div>
+                        <div>Unique interface name, for example <code>GigabitEthernet1/0/1</code> or <code>Gi1/0/1</code>.</div>
                 </td>
             </tr>
 
@@ -756,10 +756,10 @@ Parameters
                 </td>
                 <td>
                         <div>The state the configuration should be left in.</div>
-                        <div>With state <em>merged</em>, the provided options are added to the existing ones. Nothing is removed.</div>
-                        <div>With state <em>replaced</em>, the interfaces named in the task are made to match exactly, options not in the task are removed. Interfaces not named are left alone.</div>
-                        <div>With state <em>overridden</em>, the device is made to match the task exactly, the 802.1X and MAB options of interfaces not named in the task are removed.</div>
-                        <div>With state <em>deleted</em>, the 802.1X and MAB options of the interfaces named in the task are removed. Without <em>config</em> the options of all interfaces are removed.</div>
+                        <div>With state <em>merged</em>, the provided options are merged with the existing configuration. Unspecified options are preserved; setting a boolean option to <code>false</code> removes it.</div>
+                        <div>With state <em>replaced</em>, the interfaces named in the task are replaced with the provided configuration; unspecified options on those interfaces are removed. Other interfaces are left unchanged.</div>
+                        <div>With state <em>overridden</em>, all interfaces on the device are overridden with the provided configuration; managed 802.1X and MAB options on unspecified interfaces are removed.</div>
+                        <div>With state <em>deleted</em>, managed 802.1X and MAB options on the interfaces named in the task are removed. Without <em>config</em>, managed options on all interfaces are removed.</div>
                         <div>With state <em>gathered</em>, the configuration is read from the device and returned in <em>gathered</em>. Interfaces without 802.1X or MAB options are not returned.</div>
                         <div>With state <em>rendered</em>, the task configuration is returned as device commands in <em>rendered</em> without connecting to the device.</div>
                         <div>With state <em>parsed</em>, <em>running_config</em> is returned as structured data in <em>parsed</em>.</div>
@@ -775,6 +775,7 @@ Notes
 .. note::
    - Tested against Cisco IOS XE Software, Version 17.12.4 and 17.18.4 on a Catalyst 9300.
    - This module works with connection ``network_cli``. See https://docs.ansible.com/ansible/latest/network/user_guide/platform_ios.html
+   - Manages legacy ``authentication ...``, ``dot1x ...``, and ``mab`` interface commands. IBNS 2.0 ``access-session ...`` commands and ``mab eap`` are not managed and are left unchanged.
 
 
 

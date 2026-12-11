@@ -28,9 +28,9 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates
 
 
 class Dot1xInterfacesFacts(object):
-    """The ios dot1x_interfaces facts class"""
+    """The ios_dot1x_interfaces facts class."""
 
-    def __init__(self, module, subspec="config", options="options"):
+    def __init__(self, module):
         self._module = module
         self.argument_spec = Dot1xInterfacesArgs.argument_spec
 
@@ -81,7 +81,7 @@ class Dot1xInterfacesFacts(object):
     def _interface_blocks(data):
         """The lines of the configuration, one list per interface."""
         block = []
-        for line in data.splitlines():
+        for line in (data or "").splitlines():
             if line.startswith("interface "):
                 if block:
                     yield block
