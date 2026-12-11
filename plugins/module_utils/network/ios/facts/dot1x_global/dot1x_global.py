@@ -28,9 +28,9 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates
 
 
 class Dot1xGlobalFacts(object):
-    """The ios dot1x_global facts class"""
+    """The ios_dot1x_global facts class."""
 
-    def __init__(self, module, subspec="config", options="options"):
+    def __init__(self, module):
         self._module = module
         self.argument_spec = Dot1xGlobalArgs.argument_spec
 
@@ -39,7 +39,7 @@ class Dot1xGlobalFacts(object):
         return connection.get("show running-config all | include ^dot1x|^authentication")
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for Dot1xGlobal network resource
+        """Populate the facts for Dot1xGlobal network resource.
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -53,7 +53,10 @@ class Dot1xGlobalFacts(object):
         if not data:
             data = self.get_dot1x_global_data(connection)
 
-        dot1x_global_parser = Dot1xGlobalTemplate(lines=data.splitlines(), module=self._module)
+        dot1x_global_parser = Dot1xGlobalTemplate(
+            lines=(data or "").splitlines(),
+            module=self._module,
+        )
         objs = dot1x_global_parser.parse()
 
         ansible_facts["ansible_network_resources"].pop("dot1x_global", None)
