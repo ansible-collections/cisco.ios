@@ -1,0 +1,3 @@
+---
+trivial:
+  - ios_cliconf integration tests - Restore the original description on GigabitEthernet1 in cleanup instead of removing it, preventing subsequent ios_interfaces integration tests from failing on a mismatched before state.
