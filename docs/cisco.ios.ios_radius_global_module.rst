@@ -64,7 +64,6 @@ Parameters
                 <td>
                         <div>RADIUS attributes (<code>radius-server attribute</code>).</div>
                         <div>The attributes that IOS sends by default, for example 77 with <em>include_in_access_req</em> and <em>include_in_acct_req</em>, cannot be switched off with this module.</div>
-                        <div>Each <em>number</em> can be listed only once.</div>
                 </td>
             </tr>
                                 <tr>
@@ -145,7 +144,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Attribute number.</div>
+                        <div>Unique attribute number.</div>
                 </td>
             </tr>
             <tr>
@@ -305,7 +304,7 @@ Parameters
                 </td>
                 <td>
                         <div>RADIUS servers (<code>radius server</code>).</div>
-                        <div>Each <em>name</em> can be listed only once. No value of the task may contain a line break.</div>
+                        <div>Server names must be unique and string values must be single-line.</div>
                 </td>
             </tr>
                                 <tr>
@@ -474,7 +473,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Name of the server.</div>
+                        <div>Unique server name.</div>
                 </td>
             </tr>
             <tr>

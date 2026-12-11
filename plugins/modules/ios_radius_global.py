@@ -74,12 +74,11 @@ options:
           - RADIUS attributes (C(radius-server attribute)).
           - The attributes that IOS sends by default, for example 77 with I(include_in_access_req) and
             I(include_in_acct_req), cannot be switched off with this module.
-          - Each I(number) can be listed only once.
         type: list
         elements: dict
         suboptions:
           number:
-            description: Attribute number.
+            description: Unique attribute number.
             type: int
             required: true
           on_for_login_auth:
@@ -97,12 +96,12 @@ options:
       servers:
         description:
           - RADIUS servers (C(radius server)).
-          - Each I(name) can be listed only once. No value of the task may contain a line break.
+          - Server names must be unique and string values must be single-line.
         type: list
         elements: dict
         suboptions:
           name:
-            description: Name of the server.
+            description: Unique server name.
             type: str
             required: true
           address:

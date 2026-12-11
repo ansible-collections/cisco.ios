@@ -250,8 +250,8 @@ class RadiusGlobal(ResourceModule):
                 msg="The address (ipv4 or ipv6) of the new radius server %s is required." % name,
             )
 
-        self._compare_address(name, want_address, have.get("address"))
-        self._compare_key(name, want.get("key"), have.get("key"))
+        self._compare_address(want_address, have.get("address"))
+        self._compare_key(want.get("key"), have.get("key"))
 
         wanted = dict(want, name=name)
         if self.state == "merged":
@@ -265,7 +265,7 @@ class RadiusGlobal(ResourceModule):
         if len(self.commands) != begin or not have:
             self.commands.insert(begin, self._tmplt.render({"name": name}, "server", False))
 
-    def _compare_address(self, name, want, have):
+    def _compare_address(self, want, have):
         if not want:
             return
         have = have or {}
@@ -277,9 +277,12 @@ class RadiusGlobal(ResourceModule):
 
     @staticmethod
     def _merge_address(want, have):
-        # what the task does not say stays as on the device, a family of the task replaces the other one
+        # Preserve unspecified ports from have; an address family in want replaces the other family.
         families = [family for family in ("ipv4", "ipv6") if want.get(family)]
-        family = families[0] if families else ("ipv4" if have.get("ipv4") else "ipv6")
+        if families:
+            family = families[0]
+        else:
+            family = "ipv4" if have.get("ipv4") else "ipv6"
         merged = {key: value for key, value in have.items() if key in PORT_DEFAULTS}
         merged[family] = want.get(family) or have.get(family)
         merged.update(
@@ -310,7 +313,7 @@ class RadiusGlobal(ResourceModule):
         except ValueError:
             return host.lower()
 
-    def _compare_key(self, name, want, have):
+    def _compare_key(self, want, have):
         """IOS prints the key encrypted: a clear text key cannot be compared, it is only sent when there is none."""
         if want:
             if have is None:
