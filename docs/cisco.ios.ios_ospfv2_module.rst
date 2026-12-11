@@ -2328,7 +2328,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Area ID, as a decimal value or in IP address format. Every area can be listed only once.</div>
+                        <div>Unique area ID, as a decimal value or in IP address format.</div>
                 </td>
             </tr>
             <tr>
@@ -2441,7 +2441,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Area ID, as a decimal value or in IP address format. Every area can be listed only once.</div>
+                        <div>Unique area ID, as a decimal value or in IP address format.</div>
                 </td>
             </tr>
             <tr>
@@ -2595,7 +2595,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Area ID, as a decimal value or in IP address format. Every area can be listed only once.</div>
+                        <div>Unique area ID, as a decimal value or in IP address format.</div>
                 </td>
             </tr>
             <tr>

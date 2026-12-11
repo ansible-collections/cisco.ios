@@ -506,7 +506,7 @@ options:
                         elements: dict
                         suboptions:
                           area:
-                            description: Area ID, as a decimal value or in IP address format. Every area can be listed only once.
+                            description: Unique area ID, as a decimal value or in IP address format.
                             type: str
                             required: true
                           prefix_priority:
@@ -531,7 +531,7 @@ options:
                         elements: dict
                         suboptions:
                           area:
-                            description: Area ID, as a decimal value or in IP address format. Every area can be listed only once.
+                            description: Unique area ID, as a decimal value or in IP address format.
                             type: str
                             required: true
                           maximum_cost:
@@ -553,7 +553,7 @@ options:
                         elements: dict
                         suboptions:
                           area:
-                            description: Area ID, as a decimal value or in IP address format. Every area can be listed only once.
+                            description: Unique area ID, as a decimal value or in IP address format.
                             type: str
                             required: true
                           disable:
