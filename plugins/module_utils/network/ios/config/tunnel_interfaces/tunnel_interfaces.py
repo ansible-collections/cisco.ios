@@ -82,9 +82,7 @@ class TunnelInterfaces(ResourceModule):
         haved = self._by_name(self.have)
 
         if self.state == "deleted":
-            for name in wantd or haved:
-                if name in haved:
-                    self._compare({"name": name}, haved[name])
+            self._deleted(wantd, haved)
             return
 
         if self.state == "overridden":
@@ -92,9 +90,20 @@ class TunnelInterfaces(ResourceModule):
                 if name not in wantd:
                     self._compare({"name": name}, have)
 
-        # keep the order of the task, it makes the commands deterministic
+        # Keep task ordering so emitted commands are deterministic.
         for name, want in wantd.items():
             self._compare(want, haved.get(name, {}))
+
+    def _deleted(self, wantd, haved):
+        unsupported = getattr(self._module, "_ios_tunnel_interfaces_unsupported", set())
+        for name in wantd or haved:
+            if name in haved:
+                self._compare({"name": name}, haved[name])
+            elif wantd and name in unsupported:
+                self._module.fail_json(
+                    msg="%s uses a tunnel mode not managed by ios_tunnel_interfaces and cannot be deleted."
+                    % name,
+                )
 
     def _validate(self):
         """Refuse a task that cannot be sent as it is written.
@@ -144,7 +153,13 @@ class TunnelInterfaces(ResourceModule):
                     msg="%s: a destination cannot be set with mode gre_multipoint, IOS refuses it."
                     % want["name"],
                 )
-            # IOS refuses the mode while a destination is set, the one on the device is removed
+            if self.state == "merged" and have.get("destination"):
+                self.warnings.append(
+                    "%s: switching tunnel mode to gre_multipoint under state merged removes "
+                    "the existing tunnel destination (%s), because IOS refuses gre multipoint "
+                    "while a destination is configured." % (want["name"], have["destination"]),
+                )
+            # IOS refuses the mode while a destination is set, so remove the existing destination first.
             want.pop("destination", None)
 
         if want.get("mode") == "gre_multipoint":

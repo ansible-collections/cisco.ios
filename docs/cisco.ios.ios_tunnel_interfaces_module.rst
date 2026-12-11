@@ -47,8 +47,7 @@ Parameters
                 </td>
                 <td>
                         <div>A list of tunnel interface configurations.</div>
-                        <div>Every interface can be listed only once (<code>Tu1</code> and <code>Tunnel1</code> are the same interface).</div>
-                        <div>No value can contain a line break, the module fails otherwise.</div>
+                        <div>Interface names must be unique (<code>Tu1</code> and <code>Tunnel1</code> refer to the same interface), and string values must be single-line.</div>
                 </td>
             </tr>
                                 <tr>
@@ -140,7 +139,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Full name of the tunnel interface, for example <code>Tunnel1501</code>. <code>Tu1501</code> is accepted too.</div>
+                        <div>Unique tunnel interface name, for example <code>Tunnel1501</code> or <code>Tu1501</code>.</div>
                 </td>
             </tr>
             <tr>
@@ -252,10 +251,10 @@ Parameters
                 </td>
                 <td>
                         <div>The state the configuration should be left in.</div>
-                        <div>With state <em>merged</em>, the provided parameters are added to the existing ones. Nothing is removed.</div>
-                        <div>With state <em>replaced</em>, the tunnel interfaces named in the task are made to match exactly, parameters not in the task are removed. Tunnel interfaces not named are left alone.</div>
-                        <div>With state <em>overridden</em>, the device is made to match the task exactly, the parameters of tunnel interfaces not named in the task are removed.</div>
-                        <div>With state <em>deleted</em>, the tunnel parameters of the interfaces named in the task are removed. Without <em>config</em> the parameters of all tunnel interfaces are removed.</div>
+                        <div>With state <em>merged</em>, the provided parameters are merged with the existing configuration. Existing parameters not specified are preserved; however, switching an existing tunnel to <code>mode=gre_multipoint</code> removes its existing <code>tunnel destination</code> (with a warning), because IOS refuses <code>gre multipoint</code> while a destination is configured.</div>
+                        <div>With state <em>replaced</em>, the tunnel interfaces named in the task are replaced with the provided configuration. Unspecified tunnel interfaces are left unchanged.</div>
+                        <div>With state <em>overridden</em>, all managed tunnel interfaces on the device are overridden with the provided configuration; tunnel parameters of unspecified interfaces are removed, except tunnel interfaces using a mode this module does not manage.</div>
+                        <div>With state <em>deleted</em>, the tunnel parameters of the interfaces named in the task are removed. Without <em>config</em>, the parameters of all managed tunnel interfaces are removed and unmanaged tunnel interfaces are left unchanged.</div>
                         <div>With state <em>gathered</em>, the configuration is read from the device and returned in <em>gathered</em>.</div>
                         <div>With state <em>rendered</em>, the task configuration is returned as device commands in <em>rendered</em> without connecting to the device.</div>
                         <div>With state <em>parsed</em>, <em>running_config</em> is returned as structured data in <em>parsed</em>.</div>
@@ -271,6 +270,8 @@ Notes
 .. note::
    - Tested against Cisco IOS XE Software, Version 17.12.4 and 17.18.4 on a Catalyst 9300.
    - This module works with connection ``network_cli``. See https://docs.ansible.com/ansible/latest/network/user_guide/platform_ios.html
+   - Managed tunnel modes are ``gre ip``, ``gre ipv6`` and ``gre multipoint``.
+   - Tunnel interfaces configured with unmanaged modes (such as ``ipsec ipv4``, ``ipsec ipv6``, ``ipv6ip``, ``mpls traffic-eng`` or ``vxlan``) are ignored with a warning and are never modified or removed by *state=overridden* or *state=deleted* without *config*. Explicitly naming an unmanaged tunnel interface in *state=deleted* fails rather than silently succeeding.
 
 
 

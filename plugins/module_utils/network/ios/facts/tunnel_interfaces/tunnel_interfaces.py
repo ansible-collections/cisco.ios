@@ -28,9 +28,9 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates
 
 
 class TunnelInterfacesFacts(object):
-    """The ios tunnel_interfaces facts class"""
+    """The ios_tunnel_interfaces facts class."""
 
-    def __init__(self, module, subspec="config", options="options"):
+    def __init__(self, module):
         self._module = module
         self.argument_spec = TunnelInterfacesArgs.argument_spec
 
@@ -38,7 +38,7 @@ class TunnelInterfacesFacts(object):
         return connection.get("show running-config | section ^interface Tunnel")
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for TunnelInterfaces network resource
+        """Populate the facts for TunnelInterfaces network resource.
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -52,19 +52,28 @@ class TunnelInterfacesFacts(object):
         if not data:
             data = self.get_tunnel_interfaces_data(connection)
 
-        tunnel_parser = TunnelInterfacesTemplate(lines=data.splitlines(), module=self._module)
+        tunnel_parser = TunnelInterfacesTemplate(
+            lines=(data or "").splitlines(),
+            module=self._module,
+        )
         parsed = tunnel_parser.parse()
         unsupported = sorted(
             (n for n, v in parsed.items() if v.get("unsupported")),
             key=self._sort_key,
         )
-        if unsupported:
-            self._module.warn(
-                "tunnel interface(s) %s use a tunnel mode that ios_tunnel_interfaces does not manage and are ignored."
-                % ", ".join(unsupported),
-            )
+        unsupported_set = set(unsupported)
+        # Emit the ignore warning once per module run even when facts run for both before and after.
+        if not hasattr(self._module, "_ios_tunnel_interfaces_unsupported"):
+            self._module._ios_tunnel_interfaces_unsupported = unsupported_set
+            if unsupported:
+                self._module.warn(
+                    "Tunnel interface(s) %s use a tunnel mode not managed by ios_tunnel_interfaces and are ignored."
+                    % ", ".join(unsupported),
+                )
         objs = [
-            parsed[name] for name in sorted(parsed, key=self._sort_key) if name not in unsupported
+            parsed[name]
+            for name in sorted(parsed, key=self._sort_key)
+            if name not in unsupported_set
         ]
 
         ansible_facts["ansible_network_resources"].pop("tunnel_interfaces", None)

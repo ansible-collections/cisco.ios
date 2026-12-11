@@ -25,17 +25,22 @@ notes:
   - Tested against Cisco IOS XE Software, Version 17.12.4 and 17.18.4 on a Catalyst 9300.
   - This module works with connection C(network_cli).
     See U(https://docs.ansible.com/ansible/latest/network/user_guide/platform_ios.html)
+  - Managed tunnel modes are C(gre ip), C(gre ipv6) and C(gre multipoint).
+  - Tunnel interfaces configured with unmanaged modes (such as C(ipsec ipv4), C(ipsec ipv6),
+    C(ipv6ip), C(mpls traffic-eng) or C(vxlan)) are ignored with a warning and are never modified
+    or removed by I(state=overridden) or I(state=deleted) without I(config). Explicitly naming an
+    unmanaged tunnel interface in I(state=deleted) fails rather than silently succeeding.
 options:
   config:
     description:
       - A list of tunnel interface configurations.
-      - Every interface can be listed only once (C(Tu1) and C(Tunnel1) are the same interface).
-      - No value can contain a line break, the module fails otherwise.
+      - Interface names must be unique (C(Tu1) and C(Tunnel1) refer to the same interface), and
+        string values must be single-line.
     type: list
     elements: dict
     suboptions:
       name:
-        description: Full name of the tunnel interface, for example C(Tunnel1501). C(Tu1501) is accepted too.
+        description: Unique tunnel interface name, for example C(Tunnel1501) or C(Tu1501).
         type: str
         required: true
       source:
@@ -80,13 +85,18 @@ options:
   state:
     description:
       - The state the configuration should be left in.
-      - With state I(merged), the provided parameters are added to the existing ones. Nothing is removed.
-      - With state I(replaced), the tunnel interfaces named in the task are made to match exactly, parameters
-        not in the task are removed. Tunnel interfaces not named are left alone.
-      - With state I(overridden), the device is made to match the task exactly, the parameters of tunnel
-        interfaces not named in the task are removed.
-      - With state I(deleted), the tunnel parameters of the interfaces named in the task are removed. Without
-        I(config) the parameters of all tunnel interfaces are removed.
+      - With state I(merged), the provided parameters are merged with the existing configuration.
+        Existing parameters not specified are preserved; however, switching an existing tunnel to
+        C(mode=gre_multipoint) removes its existing C(tunnel destination) (with a warning), because
+        IOS refuses C(gre multipoint) while a destination is configured.
+      - With state I(replaced), the tunnel interfaces named in the task are replaced with the
+        provided configuration. Unspecified tunnel interfaces are left unchanged.
+      - With state I(overridden), all managed tunnel interfaces on the device are overridden with
+        the provided configuration; tunnel parameters of unspecified interfaces are removed, except
+        tunnel interfaces using a mode this module does not manage.
+      - With state I(deleted), the tunnel parameters of the interfaces named in the task are
+        removed. Without I(config), the parameters of all managed tunnel interfaces are removed
+        and unmanaged tunnel interfaces are left unchanged.
       - With state I(gathered), the configuration is read from the device and returned in I(gathered).
       - With state I(rendered), the task configuration is returned as device commands in I(rendered)
         without connecting to the device.

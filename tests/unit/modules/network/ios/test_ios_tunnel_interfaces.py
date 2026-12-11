@@ -485,3 +485,52 @@ class TestIosTunnelInterfacesModule(TestIosModule):
             {"config": [{"name": "Tunnel2", "source": "Loopback499"}], "state": "overridden"},
         )
         self.assertEqual(result["commands"], ["interface Tunnel2", "tunnel source loopback499"])
+
+    def test_ios_tunnel_interfaces_deleted_explicit_unsupported_fails(self):
+        result = self._run(
+            "interface Tunnel1\n tunnel mode ipsec ipv4\n tunnel source Loopback499\n",
+            {"config": [{"name": "Tunnel1"}], "state": "deleted"},
+            changed=False,
+            failed=True,
+        )
+        self.assertIn("Tunnel1", result["msg"])
+        self.assertIn("not managed", result["msg"])
+
+    def test_ios_tunnel_interfaces_unsupported_warning_emitted_once_on_change(self):
+        self.execute_show_command.return_value = dedent(
+            """\
+            interface Tunnel1
+             tunnel mode ipsec ipv4
+             tunnel source Loopback499
+            interface Tunnel2
+             tunnel source Loopback499
+            """,
+        )
+        set_module_args(
+            {"config": [{"name": "Tunnel2", "key": 10}], "state": "merged"},
+        )
+        with patch.object(ios_tunnel_interfaces.AnsibleModule, "warn") as warn:
+            result = self.execute_module(changed=True)
+        self.assertEqual(result["commands"], ["interface Tunnel2", "tunnel key 10"])
+        warn.assert_called_once()
+        self.assertIn("Tunnel1", warn.call_args[0][0])
+
+    def test_ios_tunnel_interfaces_merged_to_gre_multipoint_warns(self):
+        self.execute_show_command.return_value = dedent(
+            """\
+            interface Tunnel1
+             tunnel source Loopback499
+             tunnel destination 198.51.100.1
+            """,
+        )
+        set_module_args(
+            {"config": [{"name": "Tunnel1", "mode": "gre_multipoint"}], "state": "merged"},
+        )
+        with patch.object(ios_tunnel_interfaces.AnsibleModule, "warn") as warn:
+            result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            ["interface Tunnel1", "no tunnel destination", "tunnel mode gre multipoint"],
+        )
+        warn.assert_called_once()
+        self.assertIn("gre_multipoint", warn.call_args[0][0])
