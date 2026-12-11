@@ -1,3 +1,3 @@
 ---
 bugfixes:
-  - ios_l2_interfaces - Fix spanning_tree bpdufilter, bpduguard, and portfast parsing and command generation (use IOS enable/disable keywords and parse IOS-XE portfast edge variants).
+  - ios_l2_interfaces - Fix spanning_tree bpdufilter, bpduguard, and portfast parsing and command generation.
