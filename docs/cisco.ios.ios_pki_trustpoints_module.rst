@@ -224,9 +224,7 @@ Parameters
                 <td>
                 </td>
                 <td>
-                        <div>Name of the trustpoint.</div>
-                        <div>It must be unique in <em>config</em>, the module fails when a trustpoint is listed more than once.</div>
-                        <div>It must be a single line, the module fails when it contains a line break.</div>
+                        <div>Unique trustpoint name (single-line).</div>
                 </td>
             </tr>
             <tr>
@@ -377,9 +375,9 @@ Parameters
                 </td>
                 <td>
                         <div>The state the configuration should be left in.</div>
-                        <div>With state <em>merged</em>, the provided options are added to the trustpoints named in the task. Nothing is removed.</div>
-                        <div>With state <em>replaced</em>, the trustpoints named in the task are made to match, the options that can be removed and that are not in the task are removed.</div>
-                        <div>With state <em>deleted</em>, the trustpoints named in the task are removed. A trustpoint that holds a CA certificate is only removed with <em>delete_certificates</em>, nothing is removed when one of them is refused. <em>config</em> is required.</div>
+                        <div>With state <em>merged</em>, the provided options are merged into the trustpoints named in the task. Unspecified options are preserved; setting <em>enrollment.pem=false</em> removes <code>pem</code>.</div>
+                        <div>With state <em>replaced</em>, the trustpoints named in the task are replaced with the provided configuration; removable options not in the task are removed.</div>
+                        <div>With state <em>deleted</em>, the trustpoints named in the task are removed. A trustpoint that holds a CA certificate is only removed when <em>delete_certificates=true</em>; nothing is removed if any trustpoint is refused. <em>config</em> is required.</div>
                         <div>With state <em>gathered</em>, the configuration is read from the device and returned in <em>gathered</em>.</div>
                         <div>With state <em>rendered</em>, the task configuration is returned as device commands in <em>rendered</em> without connecting to the device.</div>
                         <div>With state <em>parsed</em>, <em>running_config</em> is returned as structured data in <em>parsed</em>.</div>

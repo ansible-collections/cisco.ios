@@ -37,9 +37,7 @@ options:
     suboptions:
       name:
         description:
-          - Name of the trustpoint.
-          - It must be unique in I(config), the module fails when a trustpoint is listed more than once.
-          - It must be a single line, the module fails when it contains a line break.
+          - Unique trustpoint name (single-line).
         type: str
         required: true
       enrollment:
@@ -125,11 +123,13 @@ options:
   state:
     description:
       - The state the configuration should be left in.
-      - With state I(merged), the provided options are added to the trustpoints named in the task. Nothing is removed.
-      - With state I(replaced), the trustpoints named in the task are made to match, the options that can be removed
-        and that are not in the task are removed.
-      - With state I(deleted), the trustpoints named in the task are removed. A trustpoint that holds a CA certificate is only removed with
-        I(delete_certificates), nothing is removed when one of them is refused. I(config) is required.
+      - With state I(merged), the provided options are merged into the trustpoints named in the task.
+        Unspecified options are preserved; setting I(enrollment.pem=false) removes C(pem).
+      - With state I(replaced), the trustpoints named in the task are replaced with the provided
+        configuration; removable options not in the task are removed.
+      - With state I(deleted), the trustpoints named in the task are removed. A trustpoint that holds
+        a CA certificate is only removed when I(delete_certificates=true); nothing is removed if any
+        trustpoint is refused. I(config) is required.
       - With state I(gathered), the configuration is read from the device and returned in I(gathered).
       - With state I(rendered), the task configuration is returned as device commands in I(rendered)
         without connecting to the device.

@@ -33,9 +33,9 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates
 
 
 class PkiTrustpointsFacts(object):
-    """The ios pki_trustpoints facts class"""
+    """The ios_pki_trustpoints facts class."""
 
-    def __init__(self, module, subspec="config", options="options"):
+    def __init__(self, module):
         self._module = module
         self.argument_spec = PkiTrustpointsArgs.argument_spec
 
@@ -45,7 +45,7 @@ class PkiTrustpointsFacts(object):
         )
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for PkiTrustpoints network resource
+        """Populate the facts for PkiTrustpoints network resource.
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -59,7 +59,7 @@ class PkiTrustpointsFacts(object):
         if not data:
             data = self.get_pki_trustpoints_data(connection)
 
-        trustpoint_lines, chains = self._split(data)
+        trustpoint_lines, chains = self._split(data or "")
         parser = PkiTrustpointsTemplate(lines=trustpoint_lines, module=self._module)
         parsed = parser.parse()
 
