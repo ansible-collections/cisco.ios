@@ -43,9 +43,9 @@ def split_methods(text):
 
 
 class AaaFacts(object):
-    """The ios aaa facts class"""
+    """The ios_aaa facts class."""
 
-    def __init__(self, module, subspec="config", options="options"):
+    def __init__(self, module):
         self._module = module
         self.argument_spec = AaaArgs.argument_spec
 
@@ -53,7 +53,7 @@ class AaaFacts(object):
         return connection.get("show running-config all | section ^aaa|^no aaa new-model")
 
     def populate_facts(self, connection, ansible_facts, data=None):
-        """Populate the facts for Aaa network resource
+        """Populate the facts for Aaa network resource.
 
         :param connection: the device connection
         :param ansible_facts: Facts dictionary
@@ -67,7 +67,7 @@ class AaaFacts(object):
         if not data:
             data = self.get_aaa_data(connection)
 
-        aaa_parser = AaaTemplate(lines=data.splitlines(), module=self._module)
+        aaa_parser = AaaTemplate(lines=(data or "").splitlines(), module=self._module)
         objs = self._to_lists(aaa_parser.parse())
 
         ansible_facts["ansible_network_resources"].pop("aaa", None)

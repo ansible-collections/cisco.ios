@@ -1364,6 +1364,8 @@ Notes
 .. note::
    - Tested against Cisco IOS XE Software, Version 17.12.4 and 17.18.4 on a Catalyst 9300.
    - This module works with connection ``network_cli``. See https://docs.ansible.com/ansible/latest/network/user_guide/platform_ios.html
+   - Manages ``aaa new-model``, ``aaa session-id``, ``aaa authentication`` (``login``, ``enable``, ``dot1x``), ``aaa authorization`` (``exec``, ``network``, ``commands``, ``config-commands``, ``console``), ``aaa accounting`` (``exec``, ``system``, ``dot1x``, ``network``, ``identity``, ``commands``), ``aaa group server radius|tacacs+``, and ``aaa server radius dynamic-author``.
+   - Other ``aaa ...`` commands not covered above are ignored and left untouched across all states.
 
 
 
@@ -1384,6 +1386,7 @@ Examples
     - name: Add the method lists, a server group and a dynamic authorization client
       cisco.ios.ios_aaa:
         config:
+          new_model: true
           authentication:
             login:
               - name: ISE-LOGIN

@@ -24,6 +24,7 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.r
 
 # the methods of a list, "group ISE" is one method
 _METHODS = r"(?P<methods>(?:\s\S+)*)\s*$"
+_GROUP_KEY = "{{ type }} {{ gname }}"
 
 
 def _list_command(data):
@@ -140,7 +141,7 @@ class AaaTemplate(NetworkTemplate):
             "setval": "aaa group server {{ type }} {{ name }}",
             "result": {
                 "group_servers": {
-                    "{{ type }} {{ gname }}": {"type": "{{ type }}", "name": "{{ gname }}"},
+                    _GROUP_KEY: {"type": "{{ type }}", "name": "{{ gname }}"},
                 },
             },
             "shared": True,
@@ -151,7 +152,7 @@ class AaaTemplate(NetworkTemplate):
             "setval": "server name {{ server }}",
             "result": {
                 "group_servers": {
-                    "{{ type }} {{ gname }}": {"servers": {"{{ server }}": {"name": "{{ server }}"}}},
+                    _GROUP_KEY: {"servers": {"{{ server }}": {"name": "{{ server }}"}}},
                 },
             },
         },
@@ -162,7 +163,7 @@ class AaaTemplate(NetworkTemplate):
             "remval": lambda data: "ip {0} source-interface".format(data["type"].rstrip("+")),
             "result": {
                 "group_servers": {
-                    "{{ type }} {{ gname }}": {"source_interface": "{{ source_interface }}"},
+                    _GROUP_KEY: {"source_interface": "{{ source_interface }}"},
                 },
             },
         },
@@ -171,14 +172,14 @@ class AaaTemplate(NetworkTemplate):
             "getval": re.compile(r"^\sip\svrf\sforwarding\s(?P<vrf>\S+)$"),
             "setval": "ip vrf forwarding {{ vrf }}",
             "remval": "ip vrf forwarding",
-            "result": {"group_servers": {"{{ type }} {{ gname }}": {"vrf": "{{ vrf }}"}}},
+            "result": {"group_servers": {_GROUP_KEY: {"vrf": "{{ vrf }}"}}},
         },
         {
             "name": "group_server_deadtime",
             "getval": re.compile(r"^\sdeadtime\s(?P<deadtime>\d+)$"),
             "setval": "deadtime {{ deadtime }}",
             "remval": "deadtime",
-            "result": {"group_servers": {"{{ type }} {{ gname }}": {"deadtime": "{{ deadtime | int }}"}}},
+            "result": {"group_servers": {_GROUP_KEY: {"deadtime": "{{ deadtime | int }}"}}},
         },
         {
             "name": "dynamic_author",
