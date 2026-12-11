@@ -82,6 +82,24 @@
     commands:
       - configure revert now
 
+- name: Record original interface description before modifying it
+  register: _cliconf_orig_desc_cmd
+  cisco.ios.ios_command:
+    commands:
+      - "show running-config interface {{ interface_name }}"
+
+- name: Extract original interface description
+  ansible.builtin.set_fact:
+    _cliconf_orig_description: >-
+      {{
+        (_cliconf_orig_desc_cmd.stdout[0].splitlines()
+        | select('match', '^\\s+description\\s+')
+        | list
+        | first
+        | default(''))
+        | regex_replace('^\\s+description\\s+', '')
+      }}
+
 - name: Test basic commit confirmed operation
   register: result
   cisco.ios.ios_interfaces:
