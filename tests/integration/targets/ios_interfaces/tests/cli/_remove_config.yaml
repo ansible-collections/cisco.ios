@@ -4,10 +4,10 @@
 # here (run by every test) so the suite no longer depends on another test having
 # populated it first (merged.yaml does not call _populate_config).
 - name: Ensure the management interface keeps its baseline description
-  ansible.netcommon.cli_config:
-    config: |
-      interface GigabitEthernet1
-      description Management interface do not change
+  cisco.ios.ios_config:
+    lines:
+      - description Management interface do not change
+    parents: interface GigabitEthernet1
 
 - name: Remove configuration
   vars:
