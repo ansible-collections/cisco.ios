@@ -13,7 +13,6 @@ created.
 
 from __future__ import absolute_import, division, print_function
 
-
 __metaclass__ = type
 
 from copy import deepcopy
@@ -34,7 +33,6 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.rm_templates
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.utils.utils import (
     normalize_interface,
 )
-
 
 OP_TYPES = ("icmp_echo", "tcp_connect", "http")
 OPTIONS = (
