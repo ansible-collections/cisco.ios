@@ -101,6 +101,7 @@ Name | Description
 [cisco.ios.ios_static_routes](https://github.com/ansible-collections/cisco.ios/blob/main/docs/cisco.ios.ios_static_routes_module.rst)|Resource module to configure static routes.
 [cisco.ios.ios_system](https://github.com/ansible-collections/cisco.ios/blob/main/docs/cisco.ios.ios_system_module.rst)|Module to manage the system attributes.
 [cisco.ios.ios_tunnel_interfaces](https://github.com/ansible-collections/cisco.ios/blob/main/docs/cisco.ios.ios_tunnel_interfaces_module.rst)|Resource module to configure tunnel interface parameters.
+[cisco.ios.ios_track_objects](https://github.com/ansible-collections/cisco.ios/blob/main/docs/cisco.ios.ios_track_objects_module.rst)|Resource module to configure tracked objects.
 [cisco.ios.ios_user](https://github.com/ansible-collections/cisco.ios/blob/main/docs/cisco.ios.ios_user_module.rst)|Module to manage the aggregates of local users.
 [cisco.ios.ios_vlans](https://github.com/ansible-collections/cisco.ios/blob/main/docs/cisco.ios.ios_vlans_module.rst)|Resource module to configure VLANs.
 [cisco.ios.ios_vrf](https://github.com/ansible-collections/cisco.ios/blob/main/docs/cisco.ios.ios_vrf_module.rst)|Module to configure VRF definitions.

@@ -1,4 +1,14 @@
 ---
+# The CML baseline for GigabitEthernet1 has no description, but every test state
+# in vars/main.yaml expects the management description as an invariant. Restore it
+# here (run by every test) so the suite no longer depends on another test having
+# populated it first (merged.yaml does not call _populate_config).
+- name: Ensure the management interface keeps its baseline description
+  cisco.ios.ios_config:
+    lines:
+      - description Management interface do not change
+    parents: interface GigabitEthernet1
+
 - name: Remove configuration
   vars:
     lines: |
