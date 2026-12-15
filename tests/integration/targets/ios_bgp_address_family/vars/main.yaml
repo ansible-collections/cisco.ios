@@ -402,6 +402,15 @@ deleted_all:
   after:
     as_number: "65000"
 
+inherit_peer_session:
+  commands:
+    - router bgp 65000
+    - address-family ipv4 unicast
+    - neighbor 10.1.1.100 inherit peer-session MY-PEER-SESSION
+    - neighbor 10.1.1.100 activate
+    - neighbor 10.1.1.100 inherit peer-policy MY-PEER-POLICY
+    - exit-address-family
+
 parsed:
   config:
     address_family:
