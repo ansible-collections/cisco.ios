@@ -77,6 +77,8 @@ plugin_routing:
       redirect: cisco.ios.ios_monitor_sessions
     radius_global:
       redirect: cisco.ios.ios_radius_global
+    track_objects:
+      redirect: cisco.ios.ios_track_objects
     ip_sla_global:
       redirect: cisco.ios.ios_ip_sla_global
     flow_monitor_global:
@@ -160,6 +162,8 @@ plugin_routing:
       redirect: cisco.ios.ios_monitor_sessions
     radius_global:
       redirect: cisco.ios.ios_radius_global
+    track_objects:
+      redirect: cisco.ios.ios_track_objects
     ip_sla_global:
       redirect: cisco.ios.ios_ip_sla_global
     flow_monitor_global:
