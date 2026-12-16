@@ -1826,3 +1826,107 @@ class TestIosL2InterfacesModule(TestIosModule):
                 "spanning-tree portfast trunk",
             ],
         )
+
+    def test_ios_l2_interfaces_spanning_tree_false_flags_idempotent(self):
+        """Explicit False flags on portfast/bpdufilter/bpduguard stay idempotent and never emit bare invalid CLI."""
+        cases = [
+            (
+                "portfast trunk with disabled=false (merged)",
+                " spanning-tree portfast trunk\n",
+                dict(portfast=dict(disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "portfast edge with disabled=false (merged)",
+                " spanning-tree portfast edge\n",
+                dict(portfast=dict(disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "portfast trunk with disabled=false and trunk=true (merged)",
+                " spanning-tree portfast edge trunk\n",
+                dict(portfast=dict(disabled=False, trunk=True)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "no portfast with disabled=false (merged)",
+                "",
+                dict(portfast=dict(disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "portfast disable cleared by disabled=false (merged)",
+                " spanning-tree portfast disable\n",
+                dict(portfast=dict(disabled=False)),
+                "merged",
+                True,
+                ["interface GigabitEthernet1/0/1", "no spanning-tree portfast"],
+            ),
+            (
+                "portfast trunk replaced with disabled=false removes portfast",
+                " spanning-tree portfast trunk\n",
+                dict(portfast=dict(disabled=False)),
+                "replaced",
+                True,
+                ["interface GigabitEthernet1/0/1", "no spanning-tree portfast"],
+            ),
+            (
+                "bpdufilter enable cleared by enabled=false (merged)",
+                " spanning-tree bpdufilter enable\n",
+                dict(bpdufilter=dict(enabled=False)),
+                "merged",
+                True,
+                ["interface GigabitEthernet1/0/1", "no spanning-tree bpdufilter"],
+            ),
+            (
+                "bpdufilter disable untouched by enabled=false (merged)",
+                " spanning-tree bpdufilter disable\n",
+                dict(bpdufilter=dict(enabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "bpduguard enable untouched by disabled=false (merged)",
+                " spanning-tree bpduguard enable\n",
+                dict(bpduguard=dict(disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "bpduguard enable with enabled=true and disabled=false (merged)",
+                " spanning-tree bpduguard enable\n",
+                dict(bpduguard=dict(enabled=True, disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "no bpduguard with enabled=false (merged)",
+                "",
+                dict(bpduguard=dict(enabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+        ]
+        for label, line, stp, state, expected_changed, expected_cmds in cases:
+            with self.subTest(label=label):
+                self.execute_show_command.return_value = "interface GigabitEthernet1/0/1\n" + line
+                set_module_args(
+                    dict(
+                        config=[dict(name="GigabitEthernet1/0/1", spanning_tree=stp)],
+                        state=state,
+                    ),
+                )
+                result = self.execute_module(changed=expected_changed)
+                self.assertEqual(result["commands"], expected_cmds)
