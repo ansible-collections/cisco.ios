@@ -198,13 +198,14 @@ class L2_interfacesTemplate(NetworkTemplate):
             "getval": re.compile(
                 r"""
                 \s+spanning-tree\sbpdufilter
-                (\s(?P<enabled>enabled))?
-                (\s(?P<disabled>disabled))?
+                (\s(?P<enabled>enable))?
+                (\s(?P<disabled>disable))?
                 $""", re.VERBOSE,
             ),
             "setval": "spanning-tree bpdufilter"
-                      "{{ ' enabled' if spanning_tree.bpdufilter.enabled|d(False) else ''}}"
-                      "{{ ' disabled' if spanning_tree.bpdufilter.disabled|d(False) else ''}}",
+                      "{{ ' enable' if spanning_tree.bpdufilter.enabled|d(False) else ''}}"
+                      "{{ ' disable' if spanning_tree.bpdufilter.disabled|d(False) else ''}}",
+            "remval": "spanning-tree bpdufilter",
             "result": {
                 "{{ name }}": {
                     "spanning_tree": {
@@ -221,13 +222,14 @@ class L2_interfacesTemplate(NetworkTemplate):
             "getval": re.compile(
                 r"""
                 \s+spanning-tree\sbpduguard
-                (\s(?P<enabled>enabled))?
-                (\s(?P<disabled>disabled))?
+                (\s(?P<enabled>enable))?
+                (\s(?P<disabled>disable))?
                 $""", re.VERBOSE,
             ),
             "setval": "spanning-tree bpduguard"
-                      "{{ ' enabled' if spanning_tree.bpduguard.enabled|d(False) else ''}}"
-                      "{{ ' disabled' if spanning_tree.bpduguard.disabled|d(False) else ''}}",
+                      "{{ ' enable' if spanning_tree.bpduguard.enabled|d(False) else ''}}"
+                      "{{ ' disable' if spanning_tree.bpduguard.disabled|d(False) else ''}}",
+            "remval": "spanning-tree bpduguard",
             "result": {
                 "{{ name }}": {
                     "spanning_tree": {
@@ -352,19 +354,21 @@ class L2_interfacesTemplate(NetworkTemplate):
             "getval": re.compile(
                 r"""
                 \s+spanning-tree\sportfast
-                (\s(?P<disabled>disabled))?
-                (\s(?P<trunk>trunk))?
+                (?:\s+edge)?
+                (\s+(?P<disabled>disable))?
+                (\s+(?P<trunk>trunk))?
                 $""", re.VERBOSE,
             ),
             "setval": "spanning-tree portfast"
-                      "{{ ' disabled' if spanning_tree.portfast.disabled|d(False) else ''}}"
-                      "{{ ' trunk' if spanning_tree.portfast.trunk|d(False) else ''}}",
+                      "{{ ' disable' if spanning_tree.portfast.disabled|d(False) "
+                      "else (' trunk' if spanning_tree.portfast.trunk|d(False) else '') }}",
+            "remval": "spanning-tree portfast",
             "result": {
                 "{{ name }}": {
                     "spanning_tree": {
                         "portfast": {
-                            "disabled": "{{ not not disabled }}",
-                            "trunk": "{{ not not trunk }}",
+                            "disabled": "{{ True if disabled is defined }}",
+                            "trunk": "{{ True if trunk is defined else (False if disabled is undefined) }}",
                         },
                     },
                 },
