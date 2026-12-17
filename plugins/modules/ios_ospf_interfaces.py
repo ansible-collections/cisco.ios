@@ -200,6 +200,22 @@ options:
                   - Disable demand circuit on this interface
                   - Valid only with IPv6 OSPF config
                 type: bool
+          fast_reroute:
+            description:
+              - Loop-free alternate (LFA) fast reroute of the interface.
+              - Valid only with IP OSPF config, there is no IPv6 form.
+            type: dict
+            suboptions:
+              per_prefix:
+                description: Per-prefix LFA FRR parameters (C(ip ospf fast-reroute per-prefix))
+                type: dict
+                suboptions:
+                  candidate_disable:
+                    description: The interface cannot be a protecting interface (C(candidate disable))
+                    type: bool
+                  protection_disable:
+                    description: The interface cannot be protected (C(protection disable))
+                    type: bool
           flood_reduction:
             description: OSPF Flood Reduction
             type: bool

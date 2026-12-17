@@ -111,6 +111,18 @@ class Ospf_interfacesArgs(object):  # pylint: disable=R0903
                                 "disable": {"type": "bool"},
                             },
                         },
+                        "fast_reroute": {
+                            "type": "dict",
+                            "options": {
+                                "per_prefix": {
+                                    "type": "dict",
+                                    "options": {
+                                        "candidate_disable": {"type": "bool"},
+                                        "protection_disable": {"type": "bool"},
+                                    },
+                                },
+                            },
+                        },
                         "flood_reduction": {"type": "bool"},
                         "hello_interval": {"type": "int"},
                         "lls": {"type": "bool"},
