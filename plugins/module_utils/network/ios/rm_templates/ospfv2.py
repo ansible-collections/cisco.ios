@@ -921,6 +921,251 @@ class Ospfv2Template(NetworkTemplate):
             },
         },
         {
+            "name": "fast_reroute.keep_all_paths",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\skeep-all-paths
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute keep-all-paths",
+            "result": {
+                "processes": {"{{ pid }}": {"fast_reroute": {"keep_all_paths": True}}},
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.enable",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\senable
+                \sprefix-priority\s(?P<prefix_priority>high|low)
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix enable prefix-priority "
+            "{{ fast_reroute.per_prefix.enable.prefix_priority }}",
+            "compval": "fast_reroute.per_prefix.enable.prefix_priority",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {"enable": {"prefix_priority": "{{ prefix_priority }}"}},
+                        },
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.enable.areas",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\senable
+                \sarea\s(?P<area>\S+)
+                \sprefix-priority\s(?P<prefix_priority>high|low)
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix enable area {{ area }} prefix-priority {{ prefix_priority }}",
+            "compval": "prefix_priority",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {
+                                "enable": {
+                                    "areas": [
+                                        {
+                                            "area": "{{ area }}",
+                                            "prefix_priority": "{{ prefix_priority }}",
+                                        },
+                                    ],
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.remote_lfa.maximum_cost",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\sremote-lfa
+                \smaximum-cost\s(?P<maximum_cost>\d+)
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix remote-lfa maximum-cost "
+            "{{ fast_reroute.per_prefix.remote_lfa.maximum_cost }}",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {
+                                "remote_lfa": {"maximum_cost": "{{ maximum_cost }}"},
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.remote_lfa.tunnel_mpls_ldp",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\sremote-lfa
+                \stunnel\smpls-ldp
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix remote-lfa tunnel mpls-ldp",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {"remote_lfa": {"tunnel_mpls_ldp": True}},
+                        },
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.remote_lfa.areas.maximum_cost",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\sremote-lfa
+                \sarea\s(?P<area>\S+)
+                \smaximum-cost\s(?P<maximum_cost>\d+)
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix remote-lfa area {{ area }} maximum-cost {{ maximum_cost }}",
+            "compval": "maximum_cost",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {
+                                "remote_lfa": {
+                                    "areas": [
+                                        {
+                                            "area": "{{ area }}",
+                                            "maximum_cost": "{{ maximum_cost }}",
+                                        },
+                                    ],
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.remote_lfa.areas.tunnel_mpls_ldp",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\sremote-lfa
+                \sarea\s(?P<area>\S+)
+                \stunnel\smpls-ldp
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix remote-lfa area {{ area }} tunnel mpls-ldp",
+            "compval": "tunnel_mpls_ldp",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {
+                                "remote_lfa": {
+                                    "areas": [{"area": "{{ area }}", "tunnel_mpls_ldp": True}],
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.ti_lfa.set",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\sti-lfa\s*
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix ti-lfa",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {"per_prefix": {"ti_lfa": {"set": True}}},
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.ti_lfa.areas",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\sti-lfa
+                \sarea\s(?P<area>\S+)
+                (\s(?P<disable>disable))?\s*
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix ti-lfa area {{ area }}"
+            "{{ ' disable' if disable|d(False) else '' }}",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {
+                                "ti_lfa": {
+                                    "areas": [
+                                        {
+                                            "area": "{{ area }}",
+                                            "disable": "{{ True if disable is defined }}",
+                                        },
+                                    ],
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.tie_break",
+            "getval": re.compile(
+                r"""
+                \sfast-reroute\sper-prefix\stie-break
+                \s(?P<attribute>\S+)
+                (\s(?P<required>required))?
+                \sindex\s(?P<index>\d+)
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "fast-reroute per-prefix tie-break {{ attribute }}"
+            "{{ ' required' if required|d(False) else '' }} index {{ index }}",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {
+                        "fast_reroute": {
+                            "per_prefix": {
+                                "tie_break": [
+                                    {
+                                        "attribute": "{{ attribute }}",
+                                        "required": "{{ True if required is defined }}",
+                                        "index": "{{ index }}",
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        {
             "name": "help",
             "getval": re.compile(
                 r"""
@@ -1394,6 +1639,21 @@ class Ospfv2Template(NetworkTemplate):
                             },
                         },
                     },
+                },
+            },
+        },
+        {
+            "name": "prefix_priority.high.route_map",
+            "getval": re.compile(
+                r"""
+                \sprefix-priority\shigh\sroute-map\s(?P<route_map>\S+)
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "prefix-priority high route-map {{ prefix_priority.high.route_map }}",
+            "result": {
+                "processes": {
+                    "{{ pid }}": {"prefix_priority": {"high": {"route_map": "{{ route_map }}"}}},
                 },
             },
         },
