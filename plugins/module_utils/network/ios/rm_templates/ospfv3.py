@@ -20,12 +20,14 @@ def _tmplt_ospfv3_cmd(process):
 def _tmplt_ospf_adjacency_cmd(config_data):
     if "adjacency" in config_data:
         command = "adjacency stagger"
-        if "none" in config_data["adjacency"]:
+        if "disable" in config_data["adjacency"]:
+            command += " disable"
+        elif "none" in config_data["adjacency"]:
             command += " none"
         else:
             command += " {min_adjacency}".format(**config_data["adjacency"])
-        if "max_adjacency" in config_data["adjacency"]:
-            command += " {min_adjacency}".format(**config_data["adjacency"])
+            if "max_adjacency" in config_data["adjacency"]:
+                command += " {max_adjacency}".format(**config_data["adjacency"])
         return command
 
 
@@ -537,8 +539,8 @@ class Ospfv3Template(NetworkTemplate):
             "getval": re.compile(
                 r"""\s+adjacency
                     \sstagger*
-                    \s*((?P<min>\d+)|(?P<none_adj>none))*
-                    \s*(?P<max>\S+)
+                    \s*((?P<min>\d+)|(?P<none_adj>none)|(?P<disable_adj>disable))*
+                    \s*(?P<max>\d+)
                     *$""",
                 re.VERBOSE,
             ),
@@ -550,6 +552,7 @@ class Ospfv3Template(NetworkTemplate):
                             "min_adjacency": "{{ min|int }}",
                             "max_adjacency": "{{ max|int }}",
                             "none": "{{ True if none_adj is defined else None }}",
+                            "disable": "{{ True if disable_adj is defined else None }}",
                         },
                     },
                 },
@@ -1841,8 +1844,8 @@ class Ospfv3Template(NetworkTemplate):
             "getval": re.compile(
                 r"""\s+adjacency
                     \sstagger*
-                    \s*((?P<min>\d+)|(?P<none_adj>none))*
-                    \s*(?P<max>\S+)
+                    \s*((?P<min>\d+)|(?P<none_adj>none)|(?P<disable_adj>disable))*
+                    \s*(?P<max>\d+)
                     *$""",
                 re.VERBOSE,
             ),
@@ -1855,6 +1858,7 @@ class Ospfv3Template(NetworkTemplate):
                             "min_adjacency": "{{ min|int }}",
                             "max_adjacency": "{{ max|int }}",
                             "none": "{{ True if none_adj is defined else None }}",
+                            "disable": "{{ True if disable_adj is defined else None }}",
                         },
                     },
                 ],

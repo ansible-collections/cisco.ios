@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ios_ospfv3 - render the configured max_adjacency value instead of duplicating min_adjacency in the generated adjacency stagger command, and support the documented adjacency disable option (also parse it back from the running config).

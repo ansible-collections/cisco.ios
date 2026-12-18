@@ -81,6 +81,69 @@ class TestIosOspfV3Module(TestIosModule):
         result = self.execute_module(changed=True)
         self.assertEqual(sorted(result["commands"]), sorted(commands))
 
+    def test_ios_ospfv3_merged_adjacency_stagger_max(self):
+        set_module_args(
+            dict(
+                config=dict(
+                    processes=[
+                        dict(
+                            process_id="1",
+                            address_family=[
+                                dict(
+                                    afi="ipv4",
+                                    unicast=True,
+                                    vrf="blue",
+                                    adjacency=dict(
+                                        min_adjacency=100,
+                                        max_adjacency=1000,
+                                    ),
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="merged",
+            ),
+        )
+        commands = [
+            "router ospfv3 1",
+            "address-family ipv4 unicast vrf blue",
+            "adjacency stagger 100 1000",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=True)
+        self.assertEqual(sorted(result["commands"]), sorted(commands))
+
+    def test_ios_ospfv3_merged_adjacency_stagger_disable(self):
+        set_module_args(
+            dict(
+                config=dict(
+                    processes=[
+                        dict(
+                            process_id="1",
+                            address_family=[
+                                dict(
+                                    afi="ipv4",
+                                    unicast=True,
+                                    vrf="blue",
+                                    adjacency=dict(disable=True),
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                state="merged",
+            ),
+        )
+        commands = [
+            "router ospfv3 1",
+            "address-family ipv4 unicast vrf blue",
+            "adjacency stagger disable",
+            "exit-address-family",
+        ]
+        result = self.execute_module(changed=True)
+        self.assertEqual(sorted(result["commands"]), sorted(commands))
+
     def test_ios_ospfv3_merged_idempotent(self):
         set_module_args(
             dict(
