@@ -1,0 +1,53 @@
+---
+- ansible.builtin.debug:
+    msg: START vrf_unicast_syntax ios_bgp_address_family integration test on connection={{ ansible_connection }}
+
+- block:
+    - name: Set up a VRF with a route distinguisher
+      cisco.ios.ios_config:
+        lines:
+          - rd 65000:1
+          - address-family ipv4
+          - exit-address-family
+        parents: vrf definition TEST_VRF_UNICAST
+
+    - name: Merge a neighbor into the VRF ipv4 unicast address-family
+      register: result
+      cisco.ios.ios_bgp_address_family: &id001
+        config:
+          as_number: "65000"
+          address_family:
+            - afi: ipv4
+              safi: unicast
+              vrf: TEST_VRF_UNICAST
+              neighbors:
+                - neighbor_address: "172.19.10.255"
+                  remote_as: "300"
+                  activate: true
+        state: merged
+
+    - name: Assert that the correct sequence of commands was generated
+      ansible.builtin.assert:
+        that:
+          - vrf_unicast_syntax['commands'] == result['commands']
+
+    - name: Merge again with identical config
+      register: result
+      cisco.ios.ios_bgp_address_family: *id001
+
+    - name: Assert the repeated merge is idempotent
+      ansible.builtin.assert:
+        that:
+          - result['changed'] == false
+          - result['commands'] == []
+
+  always:
+    - name: Remove BGP global configuration
+      cisco.ios.ios_bgp_global:
+        state: purged
+
+    - name: Remove the VRF definition
+      cisco.ios.ios_config:
+        lines:
+          - no vrf definition TEST_VRF_UNICAST
+      ignore_errors: true
