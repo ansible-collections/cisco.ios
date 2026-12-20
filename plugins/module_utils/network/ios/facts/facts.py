@@ -123,6 +123,9 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.static
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.track_objects.track_objects import (
     TrackObjectsFacts,
 )
+from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.tunnel_interfaces.tunnel_interfaces import (
+    TunnelInterfacesFacts,
+)
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.vlans.vlans import (
     VlansFacts,
 )
@@ -187,6 +190,7 @@ FACT_RESOURCE_SUBSETS = dict(
     monitor_sessions=Monitor_sessionsFacts,
     track_objects=TrackObjectsFacts,
     ip_sla_global=IpSlaGlobalFacts,
+    tunnel_interfaces=TunnelInterfacesFacts,
 )
 
 
