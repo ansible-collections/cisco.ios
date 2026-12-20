@@ -108,6 +108,9 @@ from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.ospfv3
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.prefix_lists.prefix_lists import (
     Prefix_listsFacts,
 )
+from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.radius_global.radius_global import (
+    RadiusGlobalFacts,
+)
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.route_maps.route_maps import (
     Route_mapsFacts,
 )
@@ -187,6 +190,7 @@ FACT_RESOURCE_SUBSETS = dict(
     monitor_sessions=Monitor_sessionsFacts,
     track_objects=TrackObjectsFacts,
     ip_sla_global=IpSlaGlobalFacts,
+    radius_global=RadiusGlobalFacts,
 )
 
 

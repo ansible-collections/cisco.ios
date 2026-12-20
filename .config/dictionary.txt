@@ -8,6 +8,7 @@ cdcp
 cidrblock
 cmds
 dataclass
+deadtime
 KB-perByte
 devel
 endgroup
