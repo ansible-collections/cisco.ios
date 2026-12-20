@@ -19,6 +19,9 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.f
     FactsBase,
 )
 
+from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.aaa.aaa import (
+    AaaFacts,
+)
 from ansible_collections.cisco.ios.plugins.module_utils.network.ios.facts.acl_interfaces.acl_interfaces import (
     Acl_interfacesFacts,
 )
@@ -187,6 +190,7 @@ FACT_RESOURCE_SUBSETS = dict(
     monitor_sessions=Monitor_sessionsFacts,
     track_objects=TrackObjectsFacts,
     ip_sla_global=IpSlaGlobalFacts,
+    aaa=AaaFacts,
 )
 
 
