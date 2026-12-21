@@ -18,7 +18,6 @@
 # Make coding more python3-ish
 from __future__ import absolute_import, division, print_function
 
-
 __metaclass__ = type
 
 from textwrap import dedent
@@ -28,7 +27,6 @@ from ansible_collections.cisco.ios.plugins.modules import ios_ip_sla_global
 from ansible_collections.cisco.ios.tests.unit.modules.utils import set_module_args
 
 from .ios_module import TestIosModule
-
 
 RAW_REQUEST = (
     "GET http://192.0.2.10/test HTTP/1.0\\r\\nUser-Agent: Cisco IP SLA\\r\\nend\\r\\n\\r\\n"
@@ -51,8 +49,7 @@ RUNNING = dedent(
       timeout 5000
     ip sla schedule 1 life forever start-time now
     ip sla schedule 2 life forever start-time now
-    """
-    % RAW_REQUEST,
+    """ % RAW_REQUEST,
 )
 
 
