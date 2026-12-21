@@ -5,7 +5,6 @@
 
 from __future__ import absolute_import, division, print_function
 
-
 __metaclass__ = type
 
 """
@@ -22,7 +21,6 @@ from ipaddress import ip_network
 from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.rm_base.network_template import (
     NetworkTemplate,
 )
-
 
 _OBJ_ID = "{{ object_id }}"
 _OBJ_ID_INT = "{{ object_id | int }}"
