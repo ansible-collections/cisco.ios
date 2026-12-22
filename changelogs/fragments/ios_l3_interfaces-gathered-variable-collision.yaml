@@ -1,3 +1,0 @@
----
-trivial:
-  - ios_l3_interfaces integration tests - Fix an intermittent gathered-state failure caused by the TCP MSS test overwriting the gathered fixture variable.
