@@ -90,6 +90,31 @@ Parameters
                     <td class="elbow-placeholder"></td>
                 <td colspan="4">
                     <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>enable</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">boolean</span>
+                    </div>
+                </td>
+                <td>
+                        <ul style="margin: 0; padding: 0"><b>Choices:</b>
+                                    <li>no</li>
+                                    <li>yes</li>
+                        </ul>
+                </td>
+                <td>
+                        <div>Configure the interface <code>enable</code> / <code>no enable</code> speed-mode command on dual-mode or shared port-group interfaces.</div>
+                        <div>Used on Catalyst 9000 platforms to activate a higher-speed interface in a shared port group, such as <code>HundredGigE</code> 100G mode on Catalyst 9600 (C9600-LC-24C), Catalyst 9500 High Performance, and Catalyst 9400 (Supervisor 2/2XL), or <code>TwentyFiveGigE</code> / <code>FortyGigabitEthernet</code> uplinks on Catalyst 9400 (Supervisor 1XL-Y).</div>
+                        <div>Set the value to <code>true</code> to enter <code>enable</code> or to <code>false</code> to enter <code>no enable</code>.</div>
+                        <div><code>no enable</code> changes the port speed mode and can flap the link.</div>
+                        <div>With <em>state=replaced</em>, <em>state=overridden</em> and <em>state=deleted</em> an interface that has <code>enable</code> configured and does not set this option gets <code>no enable</code>, like any other option.</div>
+                        <div>IOS only accepts this command on ports that support speed-mode switching; setting it on an unsupported interface fails on apply.</div>
+                </td>
+            </tr>
+            <tr>
+                    <td class="elbow-placeholder"></td>
+                <td colspan="4">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
                     <b>enabled</b>
                     <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
                     <div style="font-size: small">
@@ -1161,6 +1186,45 @@ Examples
     # interface GigabitEthernet3
     #  description Configured and Merged by Ansible Network
     #  no switchport
+
+    # Using merged - with enable (100G mode on a Catalyst 9600 C9600-LC-24C)
+
+    # Before state:
+    # -------------
+    #
+    # Cat9600#show running-config | section ^interface HundredGigE
+    # interface HundredGigE1/0/25
+    #  description 100G uplink
+    #  enable
+    # interface HundredGigE1/0/27
+    #  description Not in 100G mode yet
+
+    - name: Run the port 27 in 100G mode, the port 25 already is
+      cisco.ios.ios_interfaces:
+        config:
+          - name: HundredGigE1/0/25
+            enable: true
+          - name: HundredGigE1/0/27
+            enable: true
+        state: merged
+
+    # Task Output
+    # -----------
+    #
+    # commands:
+    # - interface HundredGigE1/0/27
+    # - enable
+
+    # After state:
+    # ------------
+    #
+    # Cat9600#show running-config | section ^interface HundredGigE
+    # interface HundredGigE1/0/25
+    #  description 100G uplink
+    #  enable
+    # interface HundredGigE1/0/27
+    #  description Not in 100G mode yet
+    #  enable
 
     # Using replaced
 

@@ -48,6 +48,18 @@ options:
           - Set the value to C(true) to administratively enable the interface or C(false)
             to disable it.
         type: bool
+      enable:
+        description:
+          - Configure the interface C(enable) / C(no enable) speed-mode command on dual-mode or shared port-group interfaces.
+          - Used on Catalyst 9000 platforms to activate a higher-speed interface in a shared port group, such as
+            C(HundredGigE) 100G mode on Catalyst 9600 (C9600-LC-24C), Catalyst 9500 High Performance, and Catalyst 9400
+            (Supervisor 2/2XL), or C(TwentyFiveGigE) / C(FortyGigabitEthernet) uplinks on Catalyst 9400 (Supervisor 1XL-Y).
+          - Set the value to C(true) to enter C(enable) or to C(false) to enter C(no enable).
+          - C(no enable) changes the port speed mode and can flap the link.
+          - With I(state=replaced), I(state=overridden) and I(state=deleted) an interface that has C(enable) configured and
+            does not set this option gets C(no enable), like any other option.
+          - IOS only accepts this command on ports that support speed-mode switching; setting it on an unsupported interface fails on apply.
+        type: bool
       speed:
         description:
           - Interface link speed. Applicable for Ethernet interfaces only.
@@ -451,6 +463,45 @@ EXAMPLES = """
 # interface GigabitEthernet3
 #  description Configured and Merged by Ansible Network
 #  no switchport
+
+# Using merged - with enable (100G mode on a Catalyst 9600 C9600-LC-24C)
+
+# Before state:
+# -------------
+#
+# Cat9600#show running-config | section ^interface HundredGigE
+# interface HundredGigE1/0/25
+#  description 100G uplink
+#  enable
+# interface HundredGigE1/0/27
+#  description Not in 100G mode yet
+
+- name: Run the port 27 in 100G mode, the port 25 already is
+  cisco.ios.ios_interfaces:
+    config:
+      - name: HundredGigE1/0/25
+        enable: true
+      - name: HundredGigE1/0/27
+        enable: true
+    state: merged
+
+# Task Output
+# -----------
+#
+# commands:
+# - interface HundredGigE1/0/27
+# - enable
+
+# After state:
+# ------------
+#
+# Cat9600#show running-config | section ^interface HundredGigE
+# interface HundredGigE1/0/25
+#  description 100G uplink
+#  enable
+# interface HundredGigE1/0/27
+#  description Not in 100G mode yet
+#  enable
 
 # Using replaced
 

@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - ios_interfaces - Add the enable option for dual-mode / shared port-group interfaces on Catalyst 9000 platforms (e.g., 25G/40G/100G ports).
