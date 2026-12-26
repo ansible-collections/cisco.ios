@@ -774,3 +774,36 @@ class TestIosOspfV3Module(TestIosModule):
         ]
         result = self.execute_module(changed=False)
         self.assertEqual(sorted(result["rendered"]), sorted(commands))
+
+    def test_ios_ospfv3_default_information(self):
+        for options, expected in (
+            (dict(metric=10), "metric 10"),
+            (dict(route_map="rmap1"), "route-map rmap1"),
+            (dict(always=False, metric=10), "metric 10"),
+            (dict(metric=10, route_map="rmap1"), "metric 10 route-map rmap1"),
+        ):
+            with self.subTest(options=options):
+                set_module_args(
+                    dict(
+                        config=dict(
+                            processes=[
+                                dict(
+                                    process_id="1",
+                                    address_family=[
+                                        dict(
+                                            afi="ipv4",
+                                            unicast=True,
+                                            default_information=dict(originate=True, **options),
+                                        ),
+                                    ],
+                                ),
+                            ],
+                        ),
+                        state="rendered",
+                    ),
+                )
+                result = self.execute_module(changed=False)
+                self.assertIn(
+                    "default-information originate " + expected,
+                    result["rendered"],
+                )

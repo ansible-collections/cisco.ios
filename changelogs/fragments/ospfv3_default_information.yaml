@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ios_ospfv3 - Fix ``default_information`` dropping the whole command when ``metric`` is set without ``route_map``, dropping ``route_map`` when ``metric`` is not set, and rendering ``always`` and ``originate`` when they are false.
