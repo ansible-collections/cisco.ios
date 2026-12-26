@@ -346,7 +346,7 @@ class Bgp_address_familyTemplate(NetworkTemplate):
                 \s\sbgp\sadditional-paths\sinstall$""",
                 re.VERBOSE,
             ),
-            "setval": "bgp additional-paths select install",
+            "setval": "bgp additional-paths install",
             "result": {
                 "address_family": {
                     UNIQUE_AFI: {"bgp": {"additional_paths": {"install": True}}},
@@ -354,30 +354,28 @@ class Bgp_address_familyTemplate(NetworkTemplate):
             },
         },
         {
-            "name": "bgp.additional_paths.receive",
+            "name": "bgp.additional_paths.send_receive",
             "getval": re.compile(
                 r"""
-                \s\sbgp\sadditional-paths\sreceive$""",
+                \s\sbgp\sadditional-paths
+                (?=\s(send|receive))
+                (\s(?P<send>send))?
+                (\s(?P<receive>receive))?$""",
                 re.VERBOSE,
             ),
-            "setval": "bgp additional-paths select receive",
+            "setval": "bgp additional-paths"
+            "{{ ' send' if bgp.additional_paths.send|d(False) else '' }}"
+            "{{ ' receive' if bgp.additional_paths.receive|d(False) else '' }}",
             "result": {
                 "address_family": {
-                    UNIQUE_AFI: {"bgp": {"additional_paths": {"receive": True}}},
-                },
-            },
-        },
-        {
-            "name": "bgp.additional_paths.send",
-            "getval": re.compile(
-                r"""
-                \s\sbgp\sadditional-paths\ssend$""",
-                re.VERBOSE,
-            ),
-            "setval": "bgp additional-paths select send",
-            "result": {
-                "address_family": {
-                    UNIQUE_AFI: {"bgp": {"additional_paths": {"send": True}}},
+                    UNIQUE_AFI: {
+                        "bgp": {
+                            "additional_paths": {
+                                "receive": "{{ not not receive }}",
+                                "send": "{{ not not send }}",
+                            },
+                        },
+                    },
                 },
             },
         },

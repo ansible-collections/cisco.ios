@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ios_bgp_address_family - Remove the stray ``select`` keyword from the ``bgp additional-paths`` install, receive and send commands, and handle ``send receive`` as the single line used by the device.

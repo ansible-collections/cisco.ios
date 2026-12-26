@@ -64,8 +64,6 @@ class Bgp_address_family(ResourceModule):
         "table_map",
         "bgp.additional_paths.select",  # bgp
         "bgp.additional_paths.install",
-        "bgp.additional_paths.receive",
-        "bgp.additional_paths.send",
         "bgp.aggregate_timer",
         "bgp.dmzlink_bw",
         "bgp.nexthop.route_map",
@@ -240,10 +238,26 @@ class Bgp_address_family(ResourceModule):
                 as_number = self.have
             self.commands.insert(0, self._tmplt.render(as_number, "as_number", False))
 
+    def _compare_additional_paths(self, want, have):
+        """send and receive share a single line on the device."""
+
+        def enabled(data):
+            paths = data.get("bgp", {}).get("additional_paths", {})
+            return [key for key in ("send", "receive") if paths.get(key)]
+
+        parser = "bgp.additional_paths.send_receive"
+        if enabled(want) == enabled(have):
+            return
+        if enabled(want):
+            self.addcmd(want, parser)
+        else:
+            self.addcmd(have, parser, True)
+
     def _compare(self, want, have, global_neighbors=None):
         begin = len(self.commands)
         # for everything else
         self.compare(parsers=self.parsers, want=want, have=have)
+        self._compare_additional_paths(want, have)
         # for neighbors
         self._compare_neighbor_lists(
             want.get("neighbors", {}),
