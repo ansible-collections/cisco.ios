@@ -181,15 +181,15 @@ def _tmplt_ospf_compatible(config_data):
 def _tmplt_ospf_default_information(config_data):
     if "default_information" in config_data:
         command = "default-information"
-        if "originate" in config_data["default_information"]:
+        if config_data["default_information"].get("originate"):
             command += " originate"
-        if "always" in config_data["default_information"]:
+        if config_data["default_information"].get("always"):
             command += " always"
         if "metric" in config_data["default_information"]:
             command += " metric {metric}".format(**config_data["default_information"])
         if "metric_type" in config_data["default_information"]:
             command += " metric-type {metric_type}".format(**config_data["default_information"])
-        if "metric" in config_data["default_information"]:
+        if "route_map" in config_data["default_information"]:
             command += " route-map {route_map}".format(**config_data["default_information"])
         return command
 
