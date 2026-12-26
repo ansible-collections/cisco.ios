@@ -2346,3 +2346,68 @@ class TestIosBgpAddressFamilyModule(TestIosModule):
         ]
         result = self.execute_module(changed=True)
         self.assertEqual(result["commands"], commands)
+
+    def _additional_paths_config(self, **paths):
+        return dict(
+            as_number="65000",
+            address_family=[
+                dict(afi="ipv4", safi="unicast", bgp=dict(additional_paths=paths)),
+            ],
+        )
+
+    def test_ios_bgp_address_family_additional_paths(self):
+        for paths, lines in (
+            (dict(install=True), ["install"]),
+            (dict(send=True), ["send"]),
+            (dict(receive=True), ["receive"]),
+            (dict(install=True, receive=True, send=True), ["install", "send receive"]),
+        ):
+            commands = ["bgp additional-paths " + line for line in lines]
+            config = self._additional_paths_config(**paths)
+            with self.subTest(paths=paths):
+                self.execute_show_command.return_value = "router bgp 65000\n"
+                set_module_args(dict(config=config, state="merged"))
+                result = self.execute_module(changed=True)
+                self.assertEqual(
+                    result["commands"],
+                    ["router bgp 65000", "address-family ipv4 unicast"]
+                    + commands
+                    + ["exit-address-family"],
+                )
+
+                self.execute_show_command.return_value = "\n".join(
+                    ["router bgp 65000", " address-family ipv4"]
+                    + ["  " + command for command in commands]
+                    + [" exit-address-family", ""],
+                )
+                set_module_args(dict(config=config, state="merged"))
+                self.execute_module(changed=False, commands=[])
+
+    def test_ios_bgp_address_family_additional_paths_replaced(self):
+        for paths, command in (
+            (dict(install=True), "no bgp additional-paths send receive"),
+            (dict(install=True, receive=True), "bgp additional-paths receive"),
+        ):
+            with self.subTest(paths=paths):
+                self.execute_show_command.return_value = dedent(
+                    """\
+                    router bgp 65000
+                     address-family ipv4
+                      bgp additional-paths install
+                      bgp additional-paths send receive
+                     exit-address-family
+                    """,
+                )
+                set_module_args(
+                    dict(config=self._additional_paths_config(**paths), state="replaced"),
+                )
+                result = self.execute_module(changed=True)
+                self.assertEqual(
+                    result["commands"],
+                    [
+                        "router bgp 65000",
+                        "address-family ipv4 unicast",
+                        command,
+                        "exit-address-family",
+                    ],
+                )
