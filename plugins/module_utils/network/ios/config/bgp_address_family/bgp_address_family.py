@@ -305,6 +305,23 @@ class Bgp_address_family(ResourceModule):
         if remote_as:
             have_nbr["remote_as"] = remote_as
 
+    def _get_nbr_inherit_peer_session(self, global_neighbors, name, w_neighbor, have_nbr):
+        """Inject inherit_peer_session from global BGP neighbors into have_nbr for idempotency.
+        A peer-session template commonly supplies remote-as itself, so IOS stores
+        "neighbor X inherit peer-session Y" at the global BGP level (one-space indent)
+        rather than inside an AF, same as remote-as. Pull it into the AF-level have
+        dict so compare() sees the correct existing value.
+        """
+        if not global_neighbors:
+            return
+        if not w_neighbor.get("inherit_peer_session"):
+            return
+        if have_nbr.get("inherit_peer_session"):
+            return
+        inherit_peer_session = global_neighbors.get(name, {}).get("inherit_peer_session")
+        if inherit_peer_session:
+            have_nbr["inherit_peer_session"] = inherit_peer_session
+
     def _compare_neighbor_lists(self, want, have, global_neighbors=None):
         """Compare neighbor list of dict"""
         neig_parses = [
@@ -312,6 +329,11 @@ class Bgp_address_family(ResourceModule):
             "peer_group_name",
             "local_as",
             "remote_as",
+            # A peer-session template can itself supply remote-as, so it must be
+            # inherited before activate/inherit (peer-policy) — otherwise IOS-XE
+            # silently drops commands issued for a neighbor whose identity
+            # (remote-as) is not yet established.
+            "inherit_peer_session",
             "activate",
             "additional_paths",
             "advertises.additional_paths",
@@ -377,6 +399,7 @@ class Bgp_address_family(ResourceModule):
         for name, w_neighbor in want.items():
             have_nbr = have.pop(name, {})
             self._get_nbr_remote_as(global_neighbors, name, w_neighbor, have_nbr)
+            self._get_nbr_inherit_peer_session(global_neighbors, name, w_neighbor, have_nbr)
             # bmp-activate is ignored by IOS-XE for a neighbor that does not exist yet,
             # so it must follow remote-as and activate
             want_bmp = w_neighbor.pop("bmp_activate", None)

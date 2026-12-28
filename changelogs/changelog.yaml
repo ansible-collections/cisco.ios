@@ -771,6 +771,38 @@ releases:
       - docs_author_name_jorgen.yaml
       - monitor_sessions_empty_init.yaml
     release_date: "2026-11-16"
+  12.0.0:
+    changes:
+      breaking_changes:
+        - ios_bgp_global - remove ``bmp.server`` and ``bmp.server_options``. Use ``bmp.servers``
+          instead.
+        - ios_bgp_global, ios_bgp_address_family - remove ``neighbors.bmp_activate.server``.
+          Use ``neighbors.bmp_activate.servers``, a list of server numbers, instead.
+      bugfixes:
+        - cisco.ios modules - Add missing action plugin aliases for a bunch of modules
+          so they use the IOS network action plugin.
+        - ios_l3_interfaces - A short or lower case interface name in source_interface
+          is idempotent.
+        - ios_l3_interfaces - An ip mtu given next to the address in a task is idempotent.
+      doc_changes:
+        - Render the notes of the module documentation correctly.
+      minor_changes:
+        - ios_bgp_address_family - add ``inherit_peer_session`` neighbor option to support
+          peer-session template inheritance in address-family contexts, alongside the
+          existing ``inherit`` option for peer-policy templates (https://github.com/ansible-collections/cisco.ios/issues/1374).
+        - ios_ip_sla_global - New resource module.
+        - ios_track_objects - New resource module.
+    fragments:
+      - 1374-bgp-af-inherit-peer-session.yaml
+      - action-plugin-aliases.yaml
+      - add-ios-ip-sla-global.yaml
+      - add-ios-track-objects.yaml
+      - bgp_bmp_remove_legacy_options.yaml
+      - doc-fragment-notes-rendering.yaml
+      - fix-ios-l3-interfaces-ip-mtu.yaml
+      - fix-ios-l3-interfaces-ip-unnumbered.yaml
+      - ios_l3_interfaces-gathered-variable-collision.yaml
+    release_date: "2026-12-15"
   2.0.0:
     changes:
       bugfixes:

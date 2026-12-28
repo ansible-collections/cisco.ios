@@ -661,6 +661,9 @@ class TestIosL2InterfacesModule(TestIosModule):
                 "app_interface": True,
                 "voice": {"vlan": 22},
                 "spanning_tree": {
+                    "bpdufilter": {"enabled": True},
+                    "bpduguard": {"disabled": True},
+                    "portfast": {"trunk": False},
                     "link_type": {"point_to_point": True},
                     "vlan": {"vlan_range": "9-11", "cost": "22"},
                     "guard": {"none": False, "root": True},
@@ -1575,3 +1578,355 @@ class TestIosL2InterfacesModule(TestIosModule):
         ]
         result = self.execute_module(changed=True)
         self.assertEqual(result["commands"], commands)
+
+    def test_ios_l2_interfaces_spanning_tree_merged(self):
+        self.execute_show_command.return_value = dedent(
+            """\
+            interface GigabitEthernet1/0/1
+             switchport mode access
+            interface GigabitEthernet1/0/2
+             switchport mode trunk
+            interface GigabitEthernet1/0/3
+             switchport mode access
+            """,
+        )
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        name="GigabitEthernet1/0/1",
+                        spanning_tree=dict(
+                            bpdufilter=dict(disabled=True),
+                            bpduguard=dict(enabled=True),
+                            portfast=dict(trunk=False),
+                        ),
+                    ),
+                    dict(
+                        name="GigabitEthernet1/0/2",
+                        spanning_tree=dict(
+                            bpdufilter=dict(enabled=True),
+                            bpduguard=dict(disabled=True),
+                            portfast=dict(trunk=True),
+                        ),
+                    ),
+                    dict(
+                        name="GigabitEthernet1/0/3",
+                        spanning_tree=dict(
+                            portfast=dict(disabled=True),
+                        ),
+                    ),
+                ],
+                state="merged",
+            ),
+        )
+        commands = [
+            "interface GigabitEthernet1/0/1",
+            "spanning-tree bpdufilter disable",
+            "spanning-tree bpduguard enable",
+            "spanning-tree portfast",
+            "interface GigabitEthernet1/0/2",
+            "spanning-tree bpdufilter enable",
+            "spanning-tree bpduguard disable",
+            "spanning-tree portfast trunk",
+            "interface GigabitEthernet1/0/3",
+            "spanning-tree portfast disable",
+        ]
+        result = self.execute_module(changed=True)
+        self.assertEqual(result["commands"], commands)
+
+    def test_ios_l2_interfaces_spanning_tree_merged_idempotent_edge_variants(self):
+        """IOS-XE 17.x renders `spanning-tree portfast` as `spanning-tree portfast edge`."""
+        self.execute_show_command.return_value = dedent(
+            """\
+            interface GigabitEthernet1/0/1
+             switchport mode access
+             spanning-tree portfast edge
+             spanning-tree bpdufilter disable
+             spanning-tree bpduguard enable
+            interface GigabitEthernet1/0/2
+             switchport mode trunk
+             spanning-tree portfast edge trunk
+             spanning-tree bpdufilter enable
+             spanning-tree bpduguard disable
+            interface GigabitEthernet1/0/3
+             switchport mode access
+             spanning-tree portfast edge disable
+            """,
+        )
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        name="GigabitEthernet1/0/1",
+                        spanning_tree=dict(
+                            bpdufilter=dict(disabled=True),
+                            bpduguard=dict(enabled=True),
+                            portfast=dict(trunk=False),
+                        ),
+                    ),
+                    dict(
+                        name="GigabitEthernet1/0/2",
+                        spanning_tree=dict(
+                            bpdufilter=dict(enabled=True),
+                            bpduguard=dict(disabled=True),
+                            portfast=dict(trunk=True),
+                        ),
+                    ),
+                    dict(
+                        name="GigabitEthernet1/0/3",
+                        spanning_tree=dict(
+                            portfast=dict(disabled=True),
+                        ),
+                    ),
+                ],
+                state="merged",
+            ),
+        )
+        self.execute_module(changed=False, commands=[])
+
+    def test_ios_l2_interfaces_spanning_tree_parsed_variants(self):
+        set_module_args(
+            dict(
+                running_config=dedent(
+                    """\
+                    interface GigabitEthernet1/0/1
+                     spanning-tree portfast edge
+                     spanning-tree bpdufilter enable
+                     spanning-tree bpduguard enable
+                    interface GigabitEthernet1/0/2
+                     spanning-tree portfast edge trunk
+                     spanning-tree bpdufilter disable
+                     spanning-tree bpduguard disable
+                    interface GigabitEthernet1/0/3
+                     spanning-tree portfast disable
+                    interface GigabitEthernet1/0/4
+                     spanning-tree portfast edge disable
+                    """,
+                ),
+                state="parsed",
+            ),
+        )
+        result = self.execute_module(changed=False)
+        self.assertEqual(
+            result["parsed"],
+            [
+                {
+                    "name": "GigabitEthernet1/0/1",
+                    "spanning_tree": {
+                        "bpdufilter": {"enabled": True},
+                        "bpduguard": {"enabled": True},
+                        "portfast": {"trunk": False},
+                    },
+                },
+                {
+                    "name": "GigabitEthernet1/0/2",
+                    "spanning_tree": {
+                        "bpdufilter": {"disabled": True},
+                        "bpduguard": {"disabled": True},
+                        "portfast": {"trunk": True},
+                    },
+                },
+                {
+                    "name": "GigabitEthernet1/0/3",
+                    "spanning_tree": {
+                        "portfast": {"disabled": True},
+                    },
+                },
+                {
+                    "name": "GigabitEthernet1/0/4",
+                    "spanning_tree": {
+                        "portfast": {"disabled": True},
+                    },
+                },
+            ],
+        )
+
+    def test_ios_l2_interfaces_spanning_tree_deleted_and_replaced(self):
+        running = dedent(
+            """\
+            interface GigabitEthernet1/0/1
+             switchport mode access
+             spanning-tree portfast edge
+             spanning-tree bpdufilter enable
+             spanning-tree bpduguard enable
+            """,
+        )
+        self.execute_show_command.return_value = running
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        name="GigabitEthernet1/0/1",
+                        mode="access",
+                        spanning_tree=dict(
+                            bpduguard=dict(enabled=True),
+                        ),
+                    ),
+                ],
+                state="replaced",
+            ),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            [
+                "interface GigabitEthernet1/0/1",
+                "no spanning-tree bpdufilter",
+                "no spanning-tree portfast",
+            ],
+        )
+
+        self.execute_show_command.return_value = running
+        set_module_args(dict(config=[dict(name="GigabitEthernet1/0/1")], state="deleted"))
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            [
+                "interface GigabitEthernet1/0/1",
+                "no switchport mode",
+                "no spanning-tree bpdufilter",
+                "no spanning-tree bpduguard",
+                "no spanning-tree portfast",
+            ],
+        )
+
+    def test_ios_l2_interfaces_spanning_tree_merged_flips_mode(self):
+        """Switching bpdufilter/bpduguard/portfast mode under merged must not leak stale keys from have."""
+        self.execute_show_command.return_value = dedent(
+            """\
+            interface GigabitEthernet1/0/1
+             switchport mode access
+             spanning-tree bpdufilter enable
+             spanning-tree bpduguard disable
+             spanning-tree portfast disable
+            """,
+        )
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        name="GigabitEthernet1/0/1",
+                        spanning_tree=dict(
+                            bpdufilter=dict(disabled=True),
+                            bpduguard=dict(enabled=True),
+                            portfast=dict(trunk=True),
+                        ),
+                    ),
+                ],
+                state="merged",
+            ),
+        )
+        result = self.execute_module(changed=True)
+        self.assertEqual(
+            result["commands"],
+            [
+                "interface GigabitEthernet1/0/1",
+                "spanning-tree bpdufilter disable",
+                "spanning-tree bpduguard enable",
+                "spanning-tree portfast trunk",
+            ],
+        )
+
+    def test_ios_l2_interfaces_spanning_tree_false_flags_idempotent(self):
+        """Explicit False flags on portfast/bpdufilter/bpduguard stay idempotent and never emit bare invalid CLI."""
+        cases = [
+            (
+                "portfast trunk with disabled=false (merged)",
+                " spanning-tree portfast trunk\n",
+                dict(portfast=dict(disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "portfast edge with disabled=false (merged)",
+                " spanning-tree portfast edge\n",
+                dict(portfast=dict(disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "portfast trunk with disabled=false and trunk=true (merged)",
+                " spanning-tree portfast edge trunk\n",
+                dict(portfast=dict(disabled=False, trunk=True)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "no portfast with disabled=false (merged)",
+                "",
+                dict(portfast=dict(disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "portfast disable cleared by disabled=false (merged)",
+                " spanning-tree portfast disable\n",
+                dict(portfast=dict(disabled=False)),
+                "merged",
+                True,
+                ["interface GigabitEthernet1/0/1", "no spanning-tree portfast"],
+            ),
+            (
+                "portfast trunk replaced with disabled=false removes portfast",
+                " spanning-tree portfast trunk\n",
+                dict(portfast=dict(disabled=False)),
+                "replaced",
+                True,
+                ["interface GigabitEthernet1/0/1", "no spanning-tree portfast"],
+            ),
+            (
+                "bpdufilter enable cleared by enabled=false (merged)",
+                " spanning-tree bpdufilter enable\n",
+                dict(bpdufilter=dict(enabled=False)),
+                "merged",
+                True,
+                ["interface GigabitEthernet1/0/1", "no spanning-tree bpdufilter"],
+            ),
+            (
+                "bpdufilter disable untouched by enabled=false (merged)",
+                " spanning-tree bpdufilter disable\n",
+                dict(bpdufilter=dict(enabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "bpduguard enable untouched by disabled=false (merged)",
+                " spanning-tree bpduguard enable\n",
+                dict(bpduguard=dict(disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "bpduguard enable with enabled=true and disabled=false (merged)",
+                " spanning-tree bpduguard enable\n",
+                dict(bpduguard=dict(enabled=True, disabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+            (
+                "no bpduguard with enabled=false (merged)",
+                "",
+                dict(bpduguard=dict(enabled=False)),
+                "merged",
+                False,
+                [],
+            ),
+        ]
+        for label, line, stp, state, expected_changed, expected_cmds in cases:
+            with self.subTest(label=label):
+                self.execute_show_command.return_value = "interface GigabitEthernet1/0/1\n" + line
+                set_module_args(
+                    dict(
+                        config=[dict(name="GigabitEthernet1/0/1", spanning_tree=stp)],
+                        state=state,
+                    ),
+                )
+                result = self.execute_module(changed=expected_changed)
+                self.assertEqual(result["commands"], expected_cmds)

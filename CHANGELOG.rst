@@ -4,6 +4,34 @@ Cisco Ios Collection Release Notes
 
 .. contents:: Topics
 
+v12.0.0
+=======
+
+Minor Changes
+-------------
+
+- ios_bgp_address_family - add ``inherit_peer_session`` neighbor option to support peer-session template inheritance in address-family contexts, alongside the existing ``inherit`` option for peer-policy templates (https://github.com/ansible-collections/cisco.ios/issues/1374).
+- ios_ip_sla_global - New resource module.
+- ios_track_objects - New resource module.
+
+Breaking Changes / Porting Guide
+--------------------------------
+
+- ios_bgp_global - remove ``bmp.server`` and ``bmp.server_options``. Use ``bmp.servers`` instead.
+- ios_bgp_global, ios_bgp_address_family - remove ``neighbors.bmp_activate.server``. Use ``neighbors.bmp_activate.servers``, a list of server numbers, instead.
+
+Bugfixes
+--------
+
+- cisco.ios modules - Add missing action plugin aliases for a bunch of modules so they use the IOS network action plugin.
+- ios_l3_interfaces - A short or lower case interface name in source_interface is idempotent.
+- ios_l3_interfaces - An ip mtu given next to the address in a task is idempotent.
+
+Documentation Changes
+---------------------
+
+- Render the notes of the module documentation correctly.
+
 v11.7.1
 =======
 
