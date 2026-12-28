@@ -1,0 +1,7 @@
+---
+bugfixes:
+  - "ios_bgp_address_family - fix ``address-family <afi> unicast vrf <vrf>`` being generated for
+    VRF address-family contexts; IOS-XE rejects the explicit ``unicast`` keyword when ``vrf`` is
+    set, which silently dropped the address-family and any neighbor configuration inside it. The
+    default ``unicast`` safi is now omitted when ``vrf`` is present, matching IOS-XE's accepted
+    syntax (``address-family <afi> vrf <vrf>``)."

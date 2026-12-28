@@ -102,9 +102,19 @@ class L2_interfaces(ResourceModule):
         for each in wantd, haved:
             self.process_list_attrs(each)
 
+        # Normalize want's spanning-tree sub-dicts (bpdufilter, bpduguard, portfast) so that
+        # canonical comparison with parsed facts is idempotent across false/redundant keys.
+        self._normalize_spanning_tree(wantd, haved)
+
         # if state is merged, merge want onto have and then compare
         if self.state == "merged":
+            raw_wantd = {
+                k: dict(v["spanning_tree"]) for k, v in wantd.items() if v.get("spanning_tree")
+            }
             wantd = dict_merge(haved, wantd)
+            self._replace_atomic_spanning_tree(wantd, raw_wantd)
+        else:
+            self._strip_cleared_spanning_tree(wantd)
 
         # if state is deleted, empty out wantd and set haved to wantd
         if self.state == "deleted":
@@ -204,6 +214,93 @@ class L2_interfaces(ResourceModule):
                         vlan_list_to_range(sorted(cmd_always)),
                     ),
                 )
+
+    def _normalize_spanning_tree(self, wantd, haved):
+        """Canonicalize spanning_tree.bpdufilter, bpduguard, and portfast in wantd.
+
+        Each of these renders a single mutually exclusive CLI command, and parsed facts only
+        carry the active key (e.g. ``{"enabled": True}``, ``{"trunk": True}``,
+        ``{"disabled": True}``, or ``{"trunk": False}`` for bare ``spanning-tree portfast``).
+        Normalizing explicit ``False`` flags prevents spurious diffs and invalid bare commands.
+        """
+        for name, want in wantd.items():
+            stp = want.get("spanning_tree")
+            if not stp:
+                continue
+            have_stp = haved.get(name, {}).get("spanning_tree") or {}
+            self._normalize_bpdu(stp, have_stp, "bpdufilter")
+            self._normalize_bpdu(stp, have_stp, "bpduguard")
+            self._normalize_portfast(stp, have_stp)
+
+    def _normalize_bpdu(self, stp, have_stp, key):
+        if key not in stp:
+            return
+        val = stp[key]
+        if val.get("enabled"):
+            stp[key] = {"enabled": True}
+        elif val.get("disabled"):
+            stp[key] = {"disabled": True}
+        else:
+            # Explicit False flag (e.g. {"enabled": False}): negate if that mode is active on
+            # the device (or under replaced/overridden); under merged, leave the opposite mode alone.
+            have_val = have_stp.get(key) or {}
+            negated_active = any(
+                val.get(k) is False and have_val.get(k) for k in ("enabled", "disabled")
+            )
+            if self.state == "merged" and have_val and not negated_active:
+                stp[key] = dict(have_val)
+            else:
+                stp[key] = None
+
+    def _normalize_portfast(self, stp, have_stp):
+        if "portfast" not in stp:
+            return
+        val = stp["portfast"]
+        if val.get("disabled"):
+            stp["portfast"] = {"disabled": True}
+        elif val.get("trunk"):
+            stp["portfast"] = {"trunk": True}
+        elif val.get("trunk") is False:
+            # Explicit trunk: false means access-mode `spanning-tree portfast`.
+            stp["portfast"] = {"trunk": False}
+        elif val.get("disabled") is False:
+            # Turning off `portfast disable` without specifying trunk:
+            # under merged, preserve existing non-disabled portfast (e.g. trunk: true or bare portfast);
+            # otherwise clear portfast (removing `portfast disable` if set, or no-op if absent).
+            have_pf = have_stp.get("portfast") or {}
+            if self.state == "merged" and have_pf and not have_pf.get("disabled"):
+                stp["portfast"] = dict(have_pf)
+            else:
+                stp["portfast"] = None
+
+    @staticmethod
+    def _strip_cleared_spanning_tree(wantd):
+        for val in wantd.values():
+            stp = val.get("spanning_tree")
+            if not stp:
+                continue
+            for key in ("bpdufilter", "bpduguard", "portfast"):
+                if stp.get(key) is None and key in stp:
+                    stp.pop(key)
+
+    @staticmethod
+    def _replace_atomic_spanning_tree(wantd, raw_wantd):
+        """Replace mutually exclusive spanning-tree sub-dicts wholesale under merged.
+
+        Each of bpdufilter, bpduguard, and portfast renders a single CLI command
+        (e.g. ``spanning-tree portfast disable`` vs ``spanning-tree portfast trunk``),
+        so dict_merge must not keep stale keys from have when the task specifies a new value.
+        """
+        for name, stp in raw_wantd.items():
+            target = wantd.get(name, {}).get("spanning_tree")
+            if not target:
+                continue
+            for key in ("bpdufilter", "bpduguard", "portfast"):
+                if key in stp:
+                    if stp[key] is None:
+                        target.pop(key, None)
+                    else:
+                        target[key] = stp[key]
 
     def process_list_attrs(self, param):
         if param:
