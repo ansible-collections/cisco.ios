@@ -5409,6 +5409,117 @@ Examples
     #  network 198.51.100.0 0.0.0.255 area 5
     #  default-information originate
 
+    # Using merged with fast_reroute and prefix_priority
+
+    # Before state:
+    # -------------
+    #
+    # router-ios#sh running-config | section ^router ospf
+    # router ospf 200
+    #  router-id 192.0.2.1
+
+    - name: Merge OSPFv2 fast reroute and prefix priority configuration
+      cisco.ios.ios_ospfv2:
+        config:
+          processes:
+            - process_id: 200
+              prefix_priority:
+                high:
+                  route_map: FRR-TAGS
+              fast_reroute:
+                keep_all_paths: true
+                per_prefix:
+                  enable:
+                    prefix_priority: low
+                    areas:
+                      - area: "0"
+                        prefix_priority: high
+                  remote_lfa:
+                    areas:
+                      - area: "0"
+                        maximum_cost: 100
+                        tunnel_mpls_ldp: true
+                  ti_lfa:
+                    set: true
+                    areas:
+                      - area: "0"
+                  tie_break:
+                    - attribute: srlg
+                      required: true
+                      index: 10
+                    - attribute: downstream
+                      index: 20
+        state: merged
+
+    # Task Output:
+    # ------------
+    #
+    # before:
+    #   processes:
+    #     - process_id: 200
+    #       router_id: 192.0.2.1
+    #
+    # commands:
+    #   - router ospf 200
+    #   - fast-reroute keep-all-paths
+    #   - fast-reroute per-prefix enable prefix-priority low
+    #   - fast-reroute per-prefix ti-lfa
+    #   - prefix-priority high route-map FRR-TAGS
+    #   - fast-reroute per-prefix enable area 0 prefix-priority high
+    #   - fast-reroute per-prefix remote-lfa area 0 maximum-cost 100
+    #   - fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+    #   - fast-reroute per-prefix ti-lfa area 0
+    #   - fast-reroute per-prefix tie-break srlg required index 10
+    #   - fast-reroute per-prefix tie-break downstream index 20
+    #
+    # after:
+    #   processes:
+    #     - fast_reroute:
+    #         keep_all_paths: true
+    #         per_prefix:
+    #           enable:
+    #             areas:
+    #               - area: '0'
+    #                 prefix_priority: high
+    #             prefix_priority: low
+    #           remote_lfa:
+    #             areas:
+    #               - area: '0'
+    #                 maximum_cost: 100
+    #                 tunnel_mpls_ldp: true
+    #           ti_lfa:
+    #             areas:
+    #               - area: '0'
+    #             set: true
+    #           tie_break:
+    #             - attribute: srlg
+    #               index: 10
+    #               required: true
+    #             - attribute: downstream
+    #               index: 20
+    #       prefix_priority:
+    #         high:
+    #           route_map: FRR-TAGS
+    #       process_id: 200
+    #       router_id: 192.0.2.1
+    #
+    # After state:
+    # ------------
+    #
+    # router-ios#sh running-config | section ^router ospf
+    # router ospf 200
+    #  router-id 192.0.2.1
+    #  prefix-priority high route-map FRR-TAGS
+    #  fast-reroute per-prefix enable prefix-priority low
+    #  fast-reroute per-prefix enable area 0 prefix-priority high
+    #  fast-reroute per-prefix remote-lfa area 0 maximum-cost 100
+    #  fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+    #  fast-reroute per-prefix ti-lfa
+    #  fast-reroute per-prefix ti-lfa area 0
+    #  fast-reroute per-prefix tie-break srlg required index 10
+    #  fast-reroute per-prefix tie-break downstream index 20
+    #  fast-reroute keep-all-paths
+
     # Using replaced
 
     # Before state:

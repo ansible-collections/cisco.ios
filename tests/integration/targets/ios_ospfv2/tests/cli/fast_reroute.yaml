@@ -1,0 +1,104 @@
+---
+- ansible.builtin.debug:
+    msg: START fast_reroute ios_ospfv2 integration tests on connection={{ ansible_connection }}
+
+- ansible.builtin.include_tasks: _remove_config.yaml
+
+- block:
+    - name: Merge OSPFv2 fast_reroute and prefix_priority configuration
+      register: result
+      cisco.ios.ios_ospfv2: &frr_merged
+        config:
+          processes:
+            - process_id: 200
+              router_id: 192.0.2.1
+              prefix_priority:
+                high:
+                  route_map: FRR-TAGS
+              fast_reroute:
+                keep_all_paths: true
+                per_prefix:
+                  enable:
+                    prefix_priority: low
+                    areas:
+                      - area: "0"
+                        prefix_priority: high
+                  remote_lfa:
+                    areas:
+                      - area: "0"
+                        maximum_cost: 100
+                        tunnel_mpls_ldp: true
+                  ti_lfa:
+                    set: true
+                    areas:
+                      - area: "0"
+                  tie_break:
+                    - attribute: srlg
+                      required: true
+                      index: 10
+                    - attribute: downstream
+                      index: 20
+        state: merged
+
+    - name: Assert expected fast_reroute merge commands were generated
+      ansible.builtin.assert:
+        that:
+          - result.changed == true
+          - result.commands == expected_commands
+      vars:
+        expected_commands:
+          - router ospf 200
+          - fast-reroute keep-all-paths
+          - fast-reroute per-prefix enable prefix-priority low
+          - fast-reroute per-prefix ti-lfa
+          - prefix-priority high route-map FRR-TAGS
+          - router-id 192.0.2.1
+          - fast-reroute per-prefix enable area 0 prefix-priority high
+          - fast-reroute per-prefix remote-lfa area 0 maximum-cost 100
+          - fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+          - fast-reroute per-prefix ti-lfa area 0
+          - fast-reroute per-prefix tie-break srlg required index 10
+          - fast-reroute per-prefix tie-break downstream index 20
+
+    - name: Merge OSPFv2 fast_reroute configuration (idempotent)
+      register: result
+      cisco.ios.ios_ospfv2: *frr_merged
+
+    - name: Assert merge is idempotent
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.commands == []
+
+    - name: Replace process removing fast_reroute and prefix_priority
+      register: result
+      cisco.ios.ios_ospfv2: &frr_replaced
+        config:
+          processes:
+            - process_id: 200
+              router_id: 192.0.2.1
+        state: replaced
+
+    - name: Assert fast_reroute options were negated
+      ansible.builtin.assert:
+        that:
+          - result.changed == true
+          - "'no fast-reroute keep-all-paths' in result.commands"
+          - "'no fast-reroute per-prefix enable prefix-priority low' in result.commands"
+          - "'no prefix-priority high route-map FRR-TAGS' in result.commands"
+          - "'no fast-reroute per-prefix remote-lfa area 0 maximum-cost 100' in result.commands"
+          - "'no fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp' in result.commands"
+          - "'no fast-reroute per-prefix tie-break srlg required index 10' in result.commands"
+          - "'no fast-reroute per-prefix tie-break downstream index 20' in result.commands"
+
+    - name: Replace OSPFv2 fast_reroute configuration (idempotent)
+      register: result
+      cisco.ios.ios_ospfv2: *frr_replaced
+
+    - name: Assert replace is idempotent
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.commands == []
+  always:
+    - ansible.builtin.include_tasks: _remove_config.yaml

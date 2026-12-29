@@ -61,7 +61,12 @@ class Ospfv2Facts(object):
 
     @staticmethod
     def _merge_remote_lfa_areas(process):
-        """The maximum cost and the tunnel of an area are two lines: one entry per area."""
+        """Merge remote-lfa area entries into one dict per area.
+
+        Only remote-lfa needs this merge because it is the only section that can emit two
+        lines per area (maximum-cost and tunnel mpls-ldp); enable and ti_lfa are one line
+        per area and are left as-is.
+        """
         remote_lfa = ((process.get("fast_reroute") or {}).get("per_prefix") or {}).get("remote_lfa")
         if remote_lfa and remote_lfa.get("areas"):
             merged = {}

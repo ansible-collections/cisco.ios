@@ -18,6 +18,9 @@ platforms:
   - name: cisshgo-ios-deleted
     groups:
       - ios_deleted
+  - name: cisshgo-ios-fast-reroute
+    groups:
+      - ios_fast_reroute
 
 ansible:
   executor:

@@ -3606,6 +3606,84 @@ scenarios:
       - command: "show running-config | section ^router ospf"
         transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-deleted/after_empty.txt"
 
+  # ── fast_reroute: merged + idempotent + replaced + idempotent ──────────
+
+  ios-ospfv2-fast-reroute:
+    platform: ios_ospfv2
+    sequence:
+      # merged: get_facts (have)
+      - command: "show running-config | section ^router ospf"
+        transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-fast-reroute/before_router_id.txt"
+      # merged: edit_config
+      - command: "configure terminal"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "router ospf 200"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute keep-all-paths"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute per-prefix enable prefix-priority low"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute per-prefix ti-lfa"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "prefix-priority high route-map FRR-TAGS"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute per-prefix enable area 0 prefix-priority high"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute per-prefix remote-lfa area 0 maximum-cost 100"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute per-prefix ti-lfa area 0"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute per-prefix tie-break srlg required index 10"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "fast-reroute per-prefix tie-break downstream index 20"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "end"
+        transcript: "transcripts/generic_empty_return.txt"
+      # merged: get_facts (after)
+      - command: "show running-config | section ^router ospf"
+        transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-fast-reroute/after_merged.txt"
+      # merged idempotent: get_facts (have)
+      - command: "show running-config | section ^router ospf"
+        transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-fast-reroute/after_merged.txt"
+      # replaced: get_facts (have)
+      - command: "show running-config | section ^router ospf"
+        transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-fast-reroute/after_merged.txt"
+      # replaced: edit_config (remove fast_reroute and prefix_priority)
+      - command: "configure terminal"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "router ospf 200"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute keep-all-paths"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute per-prefix enable prefix-priority low"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute per-prefix ti-lfa"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no prefix-priority high route-map FRR-TAGS"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute per-prefix enable area 0 prefix-priority high"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute per-prefix remote-lfa area 0 maximum-cost 100"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute per-prefix ti-lfa area 0"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute per-prefix tie-break srlg required index 10"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no fast-reroute per-prefix tie-break downstream index 20"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "end"
+        transcript: "transcripts/generic_empty_return.txt"
+      # replaced: get_facts (after)
+      - command: "show running-config | section ^router ospf"
+        transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-fast-reroute/after_replaced.txt"
+      # replaced idempotent: get_facts (have)
+      - command: "show running-config | section ^router ospf"
+        transcript: "transcripts/ios_ospfv2/scenarios/ios-ospfv2-fast-reroute/after_replaced.txt"
+
   # ── merged: empty → populated ──────────────────────────────────────────
 
   ios-ospfv3-merged:

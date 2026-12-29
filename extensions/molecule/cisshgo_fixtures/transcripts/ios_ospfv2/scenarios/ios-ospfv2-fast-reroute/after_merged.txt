@@ -1,0 +1,12 @@
+router ospf 200
+ router-id 192.0.2.1
+ prefix-priority high route-map FRR-TAGS
+ fast-reroute per-prefix enable prefix-priority low
+ fast-reroute per-prefix enable area 0 prefix-priority high
+ fast-reroute per-prefix remote-lfa area 0 maximum-cost 100
+ fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+ fast-reroute per-prefix ti-lfa
+ fast-reroute per-prefix ti-lfa area 0
+ fast-reroute per-prefix tie-break srlg required index 10
+ fast-reroute per-prefix tie-break downstream index 20
+ fast-reroute keep-all-paths
