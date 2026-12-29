@@ -36,3 +36,7 @@ all:
           hosts:
             cisshgo-ios-deleted:
               ansible_port: 10004
+        ios_fast_reroute:
+          hosts:
+            cisshgo-ios-fast-reroute:
+              ansible_port: 10005

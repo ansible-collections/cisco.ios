@@ -1,0 +1,5 @@
+interface GigabitEthernet1
+interface GigabitEthernet2
+ ip ospf 10 area 30
+interface GigabitEthernet3
+interface GigabitEthernet4

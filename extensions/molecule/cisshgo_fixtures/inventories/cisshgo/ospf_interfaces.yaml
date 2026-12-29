@@ -7,6 +7,7 @@
 #   10002: scenario ios-ospf-intf-replaced
 #   10003: scenario ios-ospf-intf-overridden
 #   10004: scenario ios-ospf-intf-deleted
+#   10005: scenario ios-ospf-intf-fast-reroute
 
 devices:
   - platform: ios_ospf_interfaces
@@ -22,4 +23,7 @@ devices:
     count: 1
 
   - scenario: ios-ospf-intf-deleted
+    count: 1
+
+  - scenario: ios-ospf-intf-fast-reroute
     count: 1

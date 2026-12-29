@@ -1,0 +1,7 @@
+interface GigabitEthernet1
+interface GigabitEthernet2
+ ip ospf 10 area 30
+ ip ospf fast-reroute per-prefix candidate disable
+ ip ospf fast-reroute per-prefix protection disable
+interface GigabitEthernet3
+interface GigabitEthernet4

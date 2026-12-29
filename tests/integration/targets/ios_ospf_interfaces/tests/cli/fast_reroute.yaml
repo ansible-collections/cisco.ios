@@ -1,0 +1,81 @@
+---
+- ansible.builtin.debug:
+    msg: START fast_reroute ios_ospf_interfaces integration tests on connection={{ ansible_connection }}
+
+- ansible.builtin.include_tasks: _remove_config.yaml
+
+- block:
+    - name: Merge OSPF interface fast_reroute configuration
+      register: result
+      cisco.ios.ios_ospf_interfaces: &frr_merged
+        config:
+          - name: GigabitEthernet2
+            address_family:
+              - afi: ipv4
+                process:
+                  id: 10
+                  area_id: "30"
+                fast_reroute:
+                  per_prefix:
+                    candidate_disable: true
+                    protection_disable: true
+        state: merged
+
+    - name: Assert expected fast_reroute merge commands were generated
+      ansible.builtin.assert:
+        that:
+          - result.changed == true
+          - result.commands == expected_commands
+      vars:
+        expected_commands:
+          - interface GigabitEthernet2
+          - ip ospf 10 area 30
+          - ip ospf fast-reroute per-prefix candidate disable
+          - ip ospf fast-reroute per-prefix protection disable
+
+    - name: Merge OSPF interface fast_reroute configuration (idempotent)
+      register: result
+      cisco.ios.ios_ospf_interfaces: *frr_merged
+
+    - name: Assert merge is idempotent
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.commands == []
+
+    - name: Replace OSPF interface configuration removing protection_disable
+      register: result
+      cisco.ios.ios_ospf_interfaces: &frr_replaced
+        config:
+          - name: GigabitEthernet2
+            address_family:
+              - afi: ipv4
+                process:
+                  id: 10
+                  area_id: "30"
+                fast_reroute:
+                  per_prefix:
+                    candidate_disable: true
+        state: replaced
+
+    - name: Assert only protection_disable was negated
+      ansible.builtin.assert:
+        that:
+          - result.changed == true
+          - result.commands == expected_replaced_commands
+      vars:
+        expected_replaced_commands:
+          - interface GigabitEthernet2
+          - no ip ospf fast-reroute per-prefix protection disable
+
+    - name: Replace OSPF interface fast_reroute configuration (idempotent)
+      register: result
+      cisco.ios.ios_ospf_interfaces: *frr_replaced
+
+    - name: Assert replace is idempotent
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.commands == []
+  always:
+    - ansible.builtin.include_tasks: _remove_config.yaml

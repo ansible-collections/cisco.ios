@@ -276,3 +276,88 @@
     - name: "PASSED: rendered state"
       ansible.builtin.debug:
         msg: "rendered state test passed — {{ result['rendered'] | length }} CLI commands rendered"
+
+- name: "Configure ios_ospf_interfaces fast_reroute (merged + replaced)"
+  hosts: ios_fast_reroute
+  gather_facts: false
+  tasks:
+    - name: "Merge OSPF interface fast_reroute configuration"
+      cisco.ios.ios_ospf_interfaces: &frr_merged_config
+        config:
+          - name: GigabitEthernet2
+            address_family:
+              - afi: ipv4
+                fast_reroute:
+                  per_prefix:
+                    candidate_disable: true
+                    protection_disable: true
+        state: merged
+      register: result
+
+    - name: "Assert merged fast_reroute commands match expected"
+      ansible.builtin.assert:
+        that:
+          - result.changed == true
+          - result.commands == expected_merged_commands
+          - (result.after | selectattr('name', 'equalto', 'GigabitEthernet2') | first).address_family[0].fast_reroute.per_prefix.candidate_disable == true
+          - (result.after | selectattr('name', 'equalto', 'GigabitEthernet2') | first).address_family[0].fast_reroute.per_prefix.protection_disable == true
+        quiet: true
+      vars:
+        expected_merged_commands:
+          - "interface GigabitEthernet2"
+          - "ip ospf fast-reroute per-prefix candidate disable"
+          - "ip ospf fast-reroute per-prefix protection disable"
+
+    - name: "Merge OSPF interface fast_reroute — idempotent run"
+      cisco.ios.ios_ospf_interfaces: *frr_merged_config
+      register: result
+
+    - name: "Assert merged fast_reroute is idempotent"
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.commands == []
+        quiet: true
+
+    - name: "Replace OSPF interface config removing protection_disable"
+      cisco.ios.ios_ospf_interfaces: &frr_replaced_config
+        config:
+          - name: GigabitEthernet2
+            address_family:
+              - afi: ipv4
+                process:
+                  id: 10
+                  area_id: "30"
+                fast_reroute:
+                  per_prefix:
+                    candidate_disable: true
+        state: replaced
+      register: result
+
+    - name: "Assert replaced fast_reroute commands match expected"
+      ansible.builtin.assert:
+        that:
+          - result.changed == true
+          - result.commands == expected_replaced_commands
+          - (result.after | selectattr('name', 'equalto', 'GigabitEthernet2') | first).address_family[0].fast_reroute.per_prefix.candidate_disable == true
+          - "'protection_disable' not in (result.after | selectattr('name', 'equalto', 'GigabitEthernet2') | first).address_family[0].fast_reroute.per_prefix"
+        quiet: true
+      vars:
+        expected_replaced_commands:
+          - "interface GigabitEthernet2"
+          - "no ip ospf fast-reroute per-prefix protection disable"
+
+    - name: "Replace OSPF interface fast_reroute — idempotent run"
+      cisco.ios.ios_ospf_interfaces: *frr_replaced_config
+      register: result
+
+    - name: "Assert replaced fast_reroute is idempotent"
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.commands == []
+        quiet: true
+
+    - name: "PASSED: fast_reroute state"
+      ansible.builtin.debug:
+        msg: "fast_reroute state test passed — merged + replaced + idempotency verified"

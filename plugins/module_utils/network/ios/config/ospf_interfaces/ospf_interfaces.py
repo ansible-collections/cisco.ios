@@ -130,6 +130,11 @@ class Ospf_interfaces(ResourceModule):
             wacls = want.pop(afi, {})
             hacls = have.pop(afi, {})
 
+            if afi == "ipv6" and wacls.get("fast_reroute"):
+                self._module.fail_json(
+                    msg="fast_reroute is valid only with afi ipv4.",
+                )
+
             self.compare(parsers=parsers, want=wacls, have=hacls)
 
     def _list_to_dict(self, entry, attr_type=None):

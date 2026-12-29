@@ -745,3 +745,24 @@ class TestIosOspfInterfacesModule(TestIosModule):
                 "ip ospf fast-reroute per-prefix protection disable",
             ],
         )
+
+    def test_ios_ospf_interfaces_fast_reroute_rejects_ipv6(self):
+        self.execute_show_command.return_value = self.FAST_REROUTE_CONFIG
+        set_module_args(
+            {
+                "config": [
+                    {
+                        "name": "GigabitEthernet0/3",
+                        "address_family": [
+                            {
+                                "afi": "ipv6",
+                                "fast_reroute": {"per_prefix": {"candidate_disable": True}},
+                            },
+                        ],
+                    },
+                ],
+                "state": "merged",
+            },
+        )
+        result = self.execute_module(failed=True)
+        self.assertIn("fast_reroute is valid only with afi ipv4", result["msg"])
