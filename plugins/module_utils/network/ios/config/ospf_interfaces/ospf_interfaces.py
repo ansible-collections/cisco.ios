@@ -68,7 +68,15 @@ class Ospf_interfaces(ResourceModule):
 
         # if state is merged, merge want onto have and then compare
         if self.state == "merged":
-            wantd = dict_merge(haved, wantd)
+            merged = dict_merge(haved, wantd)
+            for intf, afis in wantd.items():
+                for afi, afi_want in afis.items():
+                    want_auth = afi_want.get("authentication")
+                    if want_auth:
+                        truthy_auth = {k: v for k, v in want_auth.items() if v}
+                        if truthy_auth:
+                            merged[intf][afi]["authentication"] = truthy_auth
+            wantd = merged
 
         # if state is deleted, empty out wantd and set haved to wantd
         if self.state == "deleted":
