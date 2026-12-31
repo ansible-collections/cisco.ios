@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ios_ospf_interfaces - Fix command generation for ``authentication.null`` and ``authentication.message_digest`` options and replace existing authentication mode on ``merged`` updates (https://github.com/ansible-collections/cisco.ios/issues/1429).

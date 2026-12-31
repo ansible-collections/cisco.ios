@@ -22,6 +22,21 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.r
 )
 
 
+def _tmplt_authentication(config_data):
+    if config_data.get("afi") != "ipv4":
+        return ""
+    auth = config_data.get("authentication")
+    if not auth:
+        return ""
+    if auth.get("key_chain"):
+        return "ip ospf authentication key-chain {key_chain}".format(**auth)
+    if auth.get("message_digest"):
+        return "ip ospf authentication message-digest"
+    if auth.get("null"):
+        return "ip ospf authentication null"
+    return ""
+
+
 class Ospf_interfacesTemplate(NetworkTemplate):
     def __init__(self, lines=None, module=None):
         super(Ospf_interfacesTemplate, self).__init__(lines=lines, tmplt=self, module=module)
@@ -103,10 +118,7 @@ class Ospf_interfacesTemplate(NetworkTemplate):
                 $""",
                 re.VERBOSE,
             ),
-            "setval": "ip ospf authentication"
-            "{{ (' key-chain ' + authentication.key_chain) if authentication.key_chain is defined else '' }}"
-            "{{ (' ' + message-digest) if authentication.message_digest is defined else '' }}"
-            "{{ (' ' + null) if authentication.null is defined else '' }}",
+            "setval": _tmplt_authentication,
             "result": {
                 "{{ name }}": {
                     "address_family": {
