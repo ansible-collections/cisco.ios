@@ -3387,6 +3387,50 @@ scenarios:
       - command: "show running-config | section ^interface"
         transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-deleted/after_empty.txt"
 
+  # ── fast_reroute: merged + idempotent + replaced + idempotent ──────────
+
+  ios-ospf-intf-fast-reroute:
+    platform: ios_ospf_interfaces
+    sequence:
+      # merged: get_facts (have)
+      - command: "show running-config | section ^interface"
+        transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-fast-reroute/before_ospf.txt"
+      # merged: edit_config
+      - command: "configure terminal"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "interface GigabitEthernet2"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "ip ospf fast-reroute per-prefix candidate disable"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "ip ospf fast-reroute per-prefix protection disable"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "end"
+        transcript: "transcripts/generic_empty_return.txt"
+      # merged: get_facts (after)
+      - command: "show running-config | section ^interface"
+        transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-fast-reroute/after_merged.txt"
+      # merged idempotent: get_facts (have)
+      - command: "show running-config | section ^interface"
+        transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-fast-reroute/after_merged.txt"
+      # replaced: get_facts (have)
+      - command: "show running-config | section ^interface"
+        transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-fast-reroute/after_merged.txt"
+      # replaced: edit_config (drop protection_disable, keep candidate_disable + process)
+      - command: "configure terminal"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "interface GigabitEthernet2"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "no ip ospf fast-reroute per-prefix protection disable"
+        transcript: "transcripts/generic_empty_return.txt"
+      - command: "end"
+        transcript: "transcripts/generic_empty_return.txt"
+      # replaced: get_facts (after)
+      - command: "show running-config | section ^interface"
+        transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-fast-reroute/after_replaced.txt"
+      # replaced idempotent: get_facts (have)
+      - command: "show running-config | section ^interface"
+        transcript: "transcripts/ios_ospf_interfaces/scenarios/ios-ospf-intf-fast-reroute/after_replaced.txt"
+
   # ── merged: empty → populated ──────────────────────────────────────────
 
   ios-ospfv2-merged:

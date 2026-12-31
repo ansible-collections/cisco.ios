@@ -642,6 +642,90 @@ Parameters
                     <td class="elbow-placeholder"></td>
                 <td colspan="4">
                     <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>fast_reroute</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">dictionary</span>
+                    </div>
+                </td>
+                <td>
+                </td>
+                <td>
+                        <div>Loop-free alternate (LFA) fast reroute of the interface.</div>
+                        <div>Valid only with IP OSPF config, there is no IPv6 form.</div>
+                </td>
+            </tr>
+                                <tr>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                <td colspan="3">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>per_prefix</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">dictionary</span>
+                    </div>
+                </td>
+                <td>
+                </td>
+                <td>
+                        <div>Per-prefix LFA FRR parameters (<code>ip ospf fast-reroute per-prefix</code>)</div>
+                </td>
+            </tr>
+                                <tr>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>candidate_disable</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">boolean</span>
+                    </div>
+                </td>
+                <td>
+                        <ul style="margin: 0; padding: 0"><b>Choices:</b>
+                                    <li>no</li>
+                                    <li>yes</li>
+                        </ul>
+                </td>
+                <td>
+                        <div>The interface cannot be a protecting interface (<code>candidate disable</code>)</div>
+                </td>
+            </tr>
+            <tr>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>protection_disable</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">boolean</span>
+                    </div>
+                </td>
+                <td>
+                        <ul style="margin: 0; padding: 0"><b>Choices:</b>
+                                    <li>no</li>
+                                    <li>yes</li>
+                        </ul>
+                </td>
+                <td>
+                        <div>The interface cannot be protected (<code>protection disable</code>)</div>
+                </td>
+            </tr>
+
+
+            <tr>
+                    <td class="elbow-placeholder"></td>
+                    <td class="elbow-placeholder"></td>
+                <td colspan="4">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
                     <b>flood_reduction</b>
                     <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
                     <div style="font-size: small">
@@ -1800,6 +1884,64 @@ Examples
     #  ipv6 ospf adjacency stagger disable
     #  ipv6 ospf manet peering link-metrics 10
     # interface GigabitEthernet0/2
+
+    # Using merged with fast_reroute
+
+    # Before state:
+    # -------------
+    #
+    # router-ios#sh running-config | section ^interface
+    # interface GigabitEthernet0/1
+    #  ip ospf 10 area 30
+
+    - name: Merge OSPF interface fast reroute configuration
+      cisco.ios.ios_ospf_interfaces:
+        config:
+          - name: GigabitEthernet0/1
+            address_family:
+              - afi: ipv4
+                fast_reroute:
+                  per_prefix:
+                    candidate_disable: true
+                    protection_disable: true
+        state: merged
+
+    # Task Output:
+    # ------------
+    #
+    # before:
+    #   - address_family:
+    #       - afi: ipv4
+    #         process:
+    #           area_id: '30'
+    #           id: 10
+    #     name: GigabitEthernet0/1
+    #
+    # commands:
+    #   - interface GigabitEthernet0/1
+    #   - ip ospf fast-reroute per-prefix candidate disable
+    #   - ip ospf fast-reroute per-prefix protection disable
+    #
+    # after:
+    #   - address_family:
+    #       - afi: ipv4
+    #         fast_reroute:
+    #           per_prefix:
+    #             candidate_disable: true
+    #             protection_disable: true
+    #         process:
+    #           area_id: '30'
+    #           id: 10
+    #     name: GigabitEthernet0/1
+    #
+    # After state:
+    # ------------
+    #
+    # router-ios#sh running-config | section ^interface
+    # interface GigabitEthernet0/1
+    #  ip ospf 10 area 30
+    #  ip ospf fast-reroute per-prefix candidate disable
+    #  ip ospf fast-reroute per-prefix protection disable
 
     # Using overridden
 

@@ -1,0 +1,55 @@
+---
+- ansible.builtin.debug:
+    msg: START fast_reroute ios_ospf_interfaces integration tests on connection={{ ansible_connection }}
+
+# OSPF LFA fast-reroute requires platform/license support not available on the
+# unlicensed C8000V CI target (rejects `ip ospf fast-reroute` with `% Invalid input`).
+# Full merged/replaced/idempotency end-to-end coverage lives in the
+# `extensions/molecule/ospf_interfaces` CISSHGO scenario; exercise offline rendered
+# and parsed states here so this target runs cleanly across all IOS-XE images.
+- block:
+    - name: Render OSPF interface fast_reroute configuration
+      register: result
+      cisco.ios.ios_ospf_interfaces:
+        config:
+          - name: GigabitEthernet2
+            address_family:
+              - afi: ipv4
+                process:
+                  id: 10
+                  area_id: "30"
+                fast_reroute:
+                  per_prefix:
+                    candidate_disable: true
+                    protection_disable: true
+        state: rendered
+
+    - name: Assert expected fast_reroute commands were rendered
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.rendered == expected_commands
+      vars:
+        expected_commands:
+          - interface GigabitEthernet2
+          - ip ospf 10 area 30
+          - ip ospf fast-reroute per-prefix candidate disable
+          - ip ospf fast-reroute per-prefix protection disable
+
+    - name: Parse OSPF interface fast_reroute configuration
+      register: result
+      cisco.ios.ios_ospf_interfaces:
+        running_config: |
+          interface GigabitEthernet2
+           ip ospf 10 area 30
+           ip ospf fast-reroute per-prefix candidate disable
+           ip ospf fast-reroute per-prefix protection disable
+        state: parsed
+
+    - name: Assert parsed fast_reroute facts match expected
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.parsed[0].name == "GigabitEthernet2"
+          - result.parsed[0].address_family[0].fast_reroute.per_prefix.candidate_disable == true
+          - result.parsed[0].address_family[0].fast_reroute.per_prefix.protection_disable == true

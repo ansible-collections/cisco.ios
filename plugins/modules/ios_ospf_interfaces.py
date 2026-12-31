@@ -200,6 +200,22 @@ options:
                   - Disable demand circuit on this interface
                   - Valid only with IPv6 OSPF config
                 type: bool
+          fast_reroute:
+            description:
+              - Loop-free alternate (LFA) fast reroute of the interface.
+              - Valid only with IP OSPF config, there is no IPv6 form.
+            type: dict
+            suboptions:
+              per_prefix:
+                description: Per-prefix LFA FRR parameters (C(ip ospf fast-reroute per-prefix))
+                type: dict
+                suboptions:
+                  candidate_disable:
+                    description: The interface cannot be a protecting interface (C(candidate disable))
+                    type: bool
+                  protection_disable:
+                    description: The interface cannot be protected (C(protection disable))
+                    type: bool
           flood_reduction:
             description: OSPF Flood Reduction
             type: bool
@@ -679,6 +695,64 @@ EXAMPLES = """
 #  ipv6 ospf adjacency stagger disable
 #  ipv6 ospf manet peering link-metrics 10
 # interface GigabitEthernet0/2
+
+# Using merged with fast_reroute
+
+# Before state:
+# -------------
+#
+# router-ios#sh running-config | section ^interface
+# interface GigabitEthernet0/1
+#  ip ospf 10 area 30
+
+- name: Merge OSPF interface fast reroute configuration
+  cisco.ios.ios_ospf_interfaces:
+    config:
+      - name: GigabitEthernet0/1
+        address_family:
+          - afi: ipv4
+            fast_reroute:
+              per_prefix:
+                candidate_disable: true
+                protection_disable: true
+    state: merged
+
+# Task Output:
+# ------------
+#
+# before:
+#   - address_family:
+#       - afi: ipv4
+#         process:
+#           area_id: '30'
+#           id: 10
+#     name: GigabitEthernet0/1
+#
+# commands:
+#   - interface GigabitEthernet0/1
+#   - ip ospf fast-reroute per-prefix candidate disable
+#   - ip ospf fast-reroute per-prefix protection disable
+#
+# after:
+#   - address_family:
+#       - afi: ipv4
+#         fast_reroute:
+#           per_prefix:
+#             candidate_disable: true
+#             protection_disable: true
+#         process:
+#           area_id: '30'
+#           id: 10
+#     name: GigabitEthernet0/1
+#
+# After state:
+# ------------
+#
+# router-ios#sh running-config | section ^interface
+# interface GigabitEthernet0/1
+#  ip ospf 10 area 30
+#  ip ospf fast-reroute per-prefix candidate disable
+#  ip ospf fast-reroute per-prefix protection disable
 
 # Using overridden
 

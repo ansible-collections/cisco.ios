@@ -284,6 +284,46 @@ class Ospf_interfacesTemplate(NetworkTemplate):
             },
         },
         {
+            "name": "fast_reroute.per_prefix.candidate_disable",
+            "getval": re.compile(
+                r"""
+                \s+ip\sospf\sfast-reroute\sper-prefix\scandidate\sdisable
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "ip ospf fast-reroute per-prefix candidate disable",
+            "result": {
+                "{{ name }}": {
+                    "address_family": {
+                        "ip": {
+                            "afi": "ipv4",
+                            "fast_reroute": {"per_prefix": {"candidate_disable": True}},
+                        },
+                    },
+                },
+            },
+        },
+        {
+            "name": "fast_reroute.per_prefix.protection_disable",
+            "getval": re.compile(
+                r"""
+                \s+ip\sospf\sfast-reroute\sper-prefix\sprotection\sdisable
+                $""",
+                re.VERBOSE,
+            ),
+            "setval": "ip ospf fast-reroute per-prefix protection disable",
+            "result": {
+                "{{ name }}": {
+                    "address_family": {
+                        "ip": {
+                            "afi": "ipv4",
+                            "fast_reroute": {"per_prefix": {"protection_disable": True}},
+                        },
+                    },
+                },
+            },
+        },
+        {
             "name": "flood_reduction",
             "getval": re.compile(
                 r"""

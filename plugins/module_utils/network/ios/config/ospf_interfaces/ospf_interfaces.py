@@ -107,6 +107,8 @@ class Ospf_interfaces(ResourceModule):
             "database_filter",
             "dead_interval",
             "demand_circuit",
+            "fast_reroute.per_prefix.candidate_disable",
+            "fast_reroute.per_prefix.protection_disable",
             "flood_reduction",
             "hello_interval",
             "lls",
@@ -127,6 +129,11 @@ class Ospf_interfaces(ResourceModule):
         for afi in ("ipv4", "ipv6"):
             wacls = want.pop(afi, {})
             hacls = have.pop(afi, {})
+
+            if afi == "ipv6" and wacls.get("fast_reroute"):
+                self._module.fail_json(
+                    msg="fast_reroute is valid only with afi ipv4.",
+                )
 
             self.compare(parsers=parsers, want=wacls, have=hacls)
 
