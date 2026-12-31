@@ -10,6 +10,10 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.r
 )
 
 
+_TMPLT_AREA = "{{ area }}"
+_TMPLT_ROUTE_MAP = "{{ route_map }}"
+
+
 def _tmplt_ospf_address_family_cmd(config_data):
     if "address_family" in config_data:
         command = ["address-family ipv4 multicast", "exit-address-family"]
@@ -671,7 +675,7 @@ class Ospfv2Template(NetworkTemplate):
                             "always": "{{ True if always is defined }}",
                             "metric": "{{ metric }}",
                             "metric_type": "{{ metric_type }}",
-                            "route_map": "{{ route_map }}",
+                            "route_map": _TMPLT_ROUTE_MAP,
                         },
                     },
                 },
@@ -849,7 +853,7 @@ class Ospfv2Template(NetworkTemplate):
             "result": {
                 "processes": {
                     "{{ pid }}": {
-                        "distribute_list": {"route_map": {"name": "{{ route_map }}"}},
+                        "distribute_list": {"route_map": {"name": _TMPLT_ROUTE_MAP}},
                     },
                 },
             },
@@ -975,7 +979,7 @@ class Ospfv2Template(NetworkTemplate):
                                 "enable": {
                                     "areas": [
                                         {
-                                            "area": "{{ area }}",
+                                            "area": _TMPLT_AREA,
                                             "prefix_priority": "{{ prefix_priority }}",
                                         },
                                     ],
@@ -1049,7 +1053,7 @@ class Ospfv2Template(NetworkTemplate):
                                 "remote_lfa": {
                                     "areas": [
                                         {
-                                            "area": "{{ area }}",
+                                            "area": _TMPLT_AREA,
                                             "maximum_cost": "{{ maximum_cost }}",
                                         },
                                     ],
@@ -1078,7 +1082,7 @@ class Ospfv2Template(NetworkTemplate):
                         "fast_reroute": {
                             "per_prefix": {
                                 "remote_lfa": {
-                                    "areas": [{"area": "{{ area }}", "tunnel_mpls_ldp": True}],
+                                    "areas": [{"area": _TMPLT_AREA, "tunnel_mpls_ldp": True}],
                                 },
                             },
                         },
@@ -1123,7 +1127,7 @@ class Ospfv2Template(NetworkTemplate):
                                 "ti_lfa": {
                                     "areas": [
                                         {
-                                            "area": "{{ area }}",
+                                            "area": _TMPLT_AREA,
                                             "disable": "{{ True if disable is defined }}",
                                         },
                                     ],
@@ -1398,7 +1402,7 @@ class Ospfv2Template(NetworkTemplate):
                             "ldp": {
                                 "autoconfig": {
                                     "set": "{{ True if autoconfig is defined and area is undefined }}",
-                                    "area": "{{ area }}",
+                                    "area": _TMPLT_AREA,
                                 },
                             },
                         },
@@ -1516,7 +1520,7 @@ class Ospfv2Template(NetworkTemplate):
                             {
                                 "address": "{{ address }}",
                                 "wildcard_bits": "{{ wildcard }}",
-                                "area": "{{ area }}",
+                                "area": _TMPLT_AREA,
                             },
                         ],
                     },
@@ -1653,7 +1657,7 @@ class Ospfv2Template(NetworkTemplate):
             "setval": "prefix-priority high route-map {{ prefix_priority.high.route_map }}",
             "result": {
                 "processes": {
-                    "{{ pid }}": {"prefix_priority": {"high": {"route_map": "{{ route_map }}"}}},
+                    "{{ pid }}": {"prefix_priority": {"high": {"route_map": _TMPLT_ROUTE_MAP}}},
                 },
             },
         },
