@@ -15,6 +15,9 @@ from __future__ import absolute_import, division, print_function
 
 __metaclass__ = type
 
+import copy
+import ipaddress
+
 from ansible.module_utils.common.text.converters import to_text
 from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.rm_base.resource_module import (
     ResourceModule,
@@ -189,7 +192,7 @@ class Acls(ResourceModule):
                 # the protocol options are processed here
                 hentry = self.sanitize_protocol_options(wentry, hentry)
 
-            if hentry != wentry:  # if want and have is different
+            if not self._aces_match(wentry, hentry, afi):
                 if hentry:  # separate remarks from have in an ace entry
                     rem_hentry["remarks"] = pop_remark(hentry, afi)
                 if wentry:  # separate remarks from want in an ace entry
@@ -225,7 +228,7 @@ class Acls(ResourceModule):
                     # we might think why not update it directly,
                     # if we try to update without negating the entry appliance
                     # reports % Duplicate sequence number
-                    if hentry != wentry:
+                    if not self._aces_match(wentry, hentry, afi):
                         self.addcmd(add_afi(hentry, afi), "aces", negate=True)
                         # once an ace is negated intentionally emptying out have so that
                         # the remarks are repopulated, as the remarks and ace behavior is sticky
@@ -253,7 +256,7 @@ class Acls(ResourceModule):
                         )
 
                 # add ace if not in have
-                if hentry != wentry:
+                if not self._aces_match(wentry, hentry, afi):
                     if len(wentry) == 1 and wentry.get(
                         "sequence",
                     ):  # if the ace entry just has sequence then do nothing
@@ -279,6 +282,52 @@ class Acls(ResourceModule):
                 "aces",
                 negate=True,
             )
+
+    def _aces_match(self, want, have, afi):
+        """Return whether two ACE entries describe the same device state.
+
+        IOS clears wildcard bits in an IPv6 ACE and stores ``address & ~wildcard``.
+        A playbook address that masks to the stored address is already applied.
+        """
+        if want == have:
+            return True
+        if afi != "ipv6" or not want or not have:
+            return False
+        return self._ipv6_wildcard_aces_equivalent(want, have)
+
+    @staticmethod
+    def _ipv6_wildcard_aces_equivalent(want, have):
+        want_cmp = copy.deepcopy(want)
+        have_cmp = copy.deepcopy(have)
+        if not Acls._canonicalize_ipv6_wildcards(want_cmp):
+            return False
+        if not Acls._canonicalize_ipv6_wildcards(have_cmp):
+            return False
+        return want_cmp == have_cmp
+
+    @staticmethod
+    def _canonicalize_ipv6_wildcards(entry):
+        saw_wildcard = False
+        for side in ("source", "destination"):
+            endpoint = entry.get(side)
+            if not isinstance(endpoint, dict):
+                continue
+            wildcard = endpoint.get("wildcard_bits")
+            if not wildcard:
+                continue
+            saw_wildcard = True
+            address = endpoint.get("address")
+            if not address:
+                return False
+            try:
+                address_value = int(ipaddress.IPv6Address(address))
+                wildcard_value = int(ipaddress.IPv6Address(wildcard))
+            except ValueError:
+                return False
+            masked = address_value & (~wildcard_value & ((1 << 128) - 1))
+            endpoint["address"] = format(masked, "x")
+            endpoint["wildcard_bits"] = format(wildcard_value, "x")
+        return saw_wildcard
 
     def sanitize_protocol_options(self, wace, hace):
         """handles protocol and protocol options as optional attribute"""
