@@ -398,3 +398,123 @@
     - name: "PASSED: rendered state"
       ansible.builtin.debug:
         msg: "rendered state test passed — {{ result['rendered'] | length }} CLI commands rendered"
+
+- name: "Configure ios_ospfv2 fast_reroute and prefix_priority (merged + replaced)"
+  hosts: ios_fast_reroute
+  gather_facts: false
+  tasks:
+    - name: "Merge fast_reroute and prefix_priority configuration"
+      cisco.ios.ios_ospfv2: &frr_merged_config
+        config:
+          processes:
+            - process_id: 200
+              prefix_priority:
+                high:
+                  route_map: FRR-TAGS
+              fast_reroute:
+                keep_all_paths: true
+                per_prefix:
+                  enable:
+                    prefix_priority: low
+                    areas:
+                      - area: "0"
+                        prefix_priority: high
+                  remote_lfa:
+                    areas:
+                      - area: "0"
+                        maximum_cost: 100
+                        tunnel_mpls_ldp: true
+                  ti_lfa:
+                    set: true
+                    areas:
+                      - area: "0"
+                  tie_break:
+                    - attribute: srlg
+                      required: true
+                      index: 10
+                    - attribute: downstream
+                      index: 20
+        state: merged
+      register: result
+
+    - name: "Assert merged fast_reroute commands match expected"
+      ansible.builtin.assert:
+        that:
+          - result.changed == true
+          - result.commands == expected_merged_commands
+          - result.after.processes[0].prefix_priority.high.route_map == "FRR-TAGS"
+          - result.after.processes[0].fast_reroute.keep_all_paths == true
+          - result.after.processes[0].fast_reroute.per_prefix.remote_lfa.areas | length == 1
+          - result.after.processes[0].fast_reroute.per_prefix.remote_lfa.areas[0].maximum_cost == 100
+          - result.after.processes[0].fast_reroute.per_prefix.remote_lfa.areas[0].tunnel_mpls_ldp == true
+        quiet: true
+      vars:
+        expected_merged_commands:
+          - "router ospf 200"
+          - "fast-reroute keep-all-paths"
+          - "fast-reroute per-prefix enable prefix-priority low"
+          - "fast-reroute per-prefix ti-lfa"
+          - "prefix-priority high route-map FRR-TAGS"
+          - "fast-reroute per-prefix enable area 0 prefix-priority high"
+          - "fast-reroute per-prefix remote-lfa area 0 maximum-cost 100"
+          - "fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp"
+          - "fast-reroute per-prefix ti-lfa area 0"
+          - "fast-reroute per-prefix tie-break srlg required index 10"
+          - "fast-reroute per-prefix tie-break downstream index 20"
+
+    - name: "Merge fast_reroute and prefix_priority — idempotent run"
+      cisco.ios.ios_ospfv2: *frr_merged_config
+      register: result
+
+    - name: "Assert merged fast_reroute is idempotent"
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.commands == []
+        quiet: true
+
+    - name: "Replace process removing fast_reroute and prefix_priority"
+      cisco.ios.ios_ospfv2: &frr_replaced_config
+        config:
+          processes:
+            - process_id: 200
+              router_id: 192.0.2.1
+        state: replaced
+      register: result
+
+    - name: "Assert replaced fast_reroute negation commands match expected"
+      ansible.builtin.assert:
+        that:
+          - result.changed == true
+          - result.commands == expected_replaced_commands
+          - "'fast_reroute' not in result.after.processes[0]"
+          - "'prefix_priority' not in result.after.processes[0]"
+        quiet: true
+      vars:
+        expected_replaced_commands:
+          - "router ospf 200"
+          - "no fast-reroute keep-all-paths"
+          - "no fast-reroute per-prefix enable prefix-priority low"
+          - "no fast-reroute per-prefix ti-lfa"
+          - "no prefix-priority high route-map FRR-TAGS"
+          - "no fast-reroute per-prefix enable area 0 prefix-priority high"
+          - "no fast-reroute per-prefix remote-lfa area 0 maximum-cost 100"
+          - "no fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp"
+          - "no fast-reroute per-prefix ti-lfa area 0"
+          - "no fast-reroute per-prefix tie-break srlg required index 10"
+          - "no fast-reroute per-prefix tie-break downstream index 20"
+
+    - name: "Replace fast_reroute — idempotent run"
+      cisco.ios.ios_ospfv2: *frr_replaced_config
+      register: result
+
+    - name: "Assert replaced fast_reroute is idempotent"
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.commands == []
+        quiet: true
+
+    - name: "PASSED: fast_reroute state"
+      ansible.builtin.debug:
+        msg: "fast_reroute state test passed — merged + replaced + idempotency verified"

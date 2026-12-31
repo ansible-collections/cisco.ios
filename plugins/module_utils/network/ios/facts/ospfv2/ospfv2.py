@@ -54,9 +54,25 @@ class Ospfv2Facts(object):
                     ]
             if "areas" in process:
                 process["areas"] = list(process["areas"].values())
+            self._merge_remote_lfa_areas(process)
             facts_output["processes"].append(process)
 
         return facts_output
+
+    @staticmethod
+    def _merge_remote_lfa_areas(process):
+        """Merge remote-lfa area entries into one dict per area.
+
+        Only remote-lfa needs this merge because it is the only section that can emit two
+        lines per area (maximum-cost and tunnel mpls-ldp); enable and ti_lfa are one line
+        per area and are left as-is.
+        """
+        remote_lfa = ((process.get("fast_reroute") or {}).get("per_prefix") or {}).get("remote_lfa")
+        if remote_lfa and remote_lfa.get("areas"):
+            merged = {}
+            for entry in remote_lfa["areas"]:
+                merged.setdefault(entry["area"], {}).update(entry)
+            remote_lfa["areas"] = list(merged.values())
 
     def populate_facts(self, connection, ansible_facts, data=None):
         """Populate the facts for ospfv2

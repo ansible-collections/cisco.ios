@@ -7,6 +7,7 @@
 #   10002: scenario ios-ospfv2-replaced
 #   10003: scenario ios-ospfv2-overridden
 #   10004: scenario ios-ospfv2-deleted
+#   10005: scenario ios-ospfv2-fast-reroute
 
 devices:
   - platform: ios_ospfv2
@@ -22,4 +23,7 @@ devices:
     count: 1
 
   - scenario: ios-ospfv2-deleted
+    count: 1
+
+  - scenario: ios-ospfv2-fast-reroute
     count: 1

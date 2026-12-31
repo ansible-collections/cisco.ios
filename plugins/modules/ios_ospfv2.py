@@ -479,6 +479,126 @@ options:
                   - Maximum Number of Events Stored in the Event Log
                   - Note, refer vendor documentation for respective valid values
                 type: int
+          fast_reroute:
+            description: Loop-free alternate (LFA) fast reroute
+            type: dict
+            suboptions:
+              keep_all_paths:
+                description: Keep the LFA FRR audit trail (C(fast-reroute keep-all-paths))
+                type: bool
+              per_prefix:
+                description: Per-prefix LFA FRR parameters (C(fast-reroute per-prefix))
+                type: dict
+                suboptions:
+                  enable:
+                    description: Enable LFA fast reroute (C(fast-reroute per-prefix enable))
+                    type: dict
+                    suboptions:
+                      prefix_priority:
+                        description: Priority of the prefixes that are protected, in all areas
+                        type: str
+                        choices:
+                          - high
+                          - low
+                      areas:
+                        description: Enable LFA fast reroute in an area (C(fast-reroute per-prefix enable area))
+                        type: list
+                        elements: dict
+                        suboptions:
+                          area:
+                            description: Unique area ID, as a decimal value or in IP address format.
+                            type: str
+                            required: true
+                          prefix_priority:
+                            description: Priority of the prefixes that are protected in the area
+                            type: str
+                            choices:
+                              - high
+                              - low
+                  remote_lfa:
+                    description: Remote LFA FRR parameters (C(fast-reroute per-prefix remote-lfa))
+                    type: dict
+                    suboptions:
+                      maximum_cost:
+                        description: Maximum distance to the tunnel endpoint (1-16777214)
+                        type: int
+                      tunnel_mpls_ldp:
+                        description: Enable remote LFA tunneling via MPLS (C(tunnel mpls-ldp))
+                        type: bool
+                      areas:
+                        description: Remote LFA FRR parameters of an area
+                        type: list
+                        elements: dict
+                        suboptions:
+                          area:
+                            description: Unique area ID, as a decimal value or in IP address format.
+                            type: str
+                            required: true
+                          maximum_cost:
+                            description: Maximum distance to the tunnel endpoint (1-16777214)
+                            type: int
+                          tunnel_mpls_ldp:
+                            description: Enable remote LFA tunneling via MPLS (C(tunnel mpls-ldp))
+                            type: bool
+                  ti_lfa:
+                    description: Topology independent LFA FRR parameters (C(fast-reroute per-prefix ti-lfa))
+                    type: dict
+                    suboptions:
+                      set:
+                        description: Enable TI-LFA (C(fast-reroute per-prefix ti-lfa))
+                        type: bool
+                      areas:
+                        description: TI-LFA of an area (C(fast-reroute per-prefix ti-lfa area))
+                        type: list
+                        elements: dict
+                        suboptions:
+                          area:
+                            description: Unique area ID, as a decimal value or in IP address format.
+                            type: str
+                            required: true
+                          disable:
+                            description: Disable TI-LFA in the area
+                            type: bool
+                  tie_break:
+                    description:
+                      - Repair path selection policy (C(fast-reroute per-prefix tie-break)).
+                      - A line with the same index or the same attribute replaces the old one, so both must be unique in the task.
+                      - IOS does not accept C(required) with every attribute, for example not with C(lowest-metric).
+                    type: list
+                    elements: dict
+                    suboptions:
+                      attribute:
+                        description: Repair path attribute
+                        type: str
+                        required: true
+                        choices:
+                          - broadcast-interface-disjoint
+                          - downstream
+                          - interface-disjoint
+                          - linecard-disjoint
+                          - lowest-metric
+                          - node-protecting
+                          - primary-path
+                          - secondary-path
+                          - srlg
+                      required:
+                        description: The attribute is mandatory
+                        type: bool
+                      index:
+                        description: Priority number of the attribute (1-255)
+                        type: int
+                        required: true
+          prefix_priority:
+            description: Priority of the prefixes that are protected by fast reroute
+            type: dict
+            suboptions:
+              high:
+                description: High priority prefixes
+                type: dict
+                suboptions:
+                  route_map:
+                    description: Select the high priority prefixes with a route-map (C(prefix-priority high route-map))
+                    type: str
           help:
             description: Description of the interactive help system
             type: bool
@@ -1152,6 +1272,117 @@ EXAMPLES = """
 #  no passive-interface GigabitEthernet2
 #  network 198.51.100.0 0.0.0.255 area 5
 #  default-information originate
+
+# Using merged with fast_reroute and prefix_priority
+
+# Before state:
+# -------------
+#
+# router-ios#sh running-config | section ^router ospf
+# router ospf 200
+#  router-id 192.0.2.1
+
+- name: Merge OSPFv2 fast reroute and prefix priority configuration
+  cisco.ios.ios_ospfv2:
+    config:
+      processes:
+        - process_id: 200
+          prefix_priority:
+            high:
+              route_map: FRR-TAGS
+          fast_reroute:
+            keep_all_paths: true
+            per_prefix:
+              enable:
+                prefix_priority: low
+                areas:
+                  - area: "0"
+                    prefix_priority: high
+              remote_lfa:
+                areas:
+                  - area: "0"
+                    maximum_cost: 100
+                    tunnel_mpls_ldp: true
+              ti_lfa:
+                set: true
+                areas:
+                  - area: "0"
+              tie_break:
+                - attribute: srlg
+                  required: true
+                  index: 10
+                - attribute: downstream
+                  index: 20
+    state: merged
+
+# Task Output:
+# ------------
+#
+# before:
+#   processes:
+#     - process_id: 200
+#       router_id: 192.0.2.1
+#
+# commands:
+#   - router ospf 200
+#   - fast-reroute keep-all-paths
+#   - fast-reroute per-prefix enable prefix-priority low
+#   - fast-reroute per-prefix ti-lfa
+#   - prefix-priority high route-map FRR-TAGS
+#   - fast-reroute per-prefix enable area 0 prefix-priority high
+#   - fast-reroute per-prefix remote-lfa area 0 maximum-cost 100
+#   - fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+#   - fast-reroute per-prefix ti-lfa area 0
+#   - fast-reroute per-prefix tie-break srlg required index 10
+#   - fast-reroute per-prefix tie-break downstream index 20
+#
+# after:
+#   processes:
+#     - fast_reroute:
+#         keep_all_paths: true
+#         per_prefix:
+#           enable:
+#             areas:
+#               - area: '0'
+#                 prefix_priority: high
+#             prefix_priority: low
+#           remote_lfa:
+#             areas:
+#               - area: '0'
+#                 maximum_cost: 100
+#                 tunnel_mpls_ldp: true
+#           ti_lfa:
+#             areas:
+#               - area: '0'
+#             set: true
+#           tie_break:
+#             - attribute: srlg
+#               index: 10
+#               required: true
+#             - attribute: downstream
+#               index: 20
+#       prefix_priority:
+#         high:
+#           route_map: FRR-TAGS
+#       process_id: 200
+#       router_id: 192.0.2.1
+#
+# After state:
+# ------------
+#
+# router-ios#sh running-config | section ^router ospf
+# router ospf 200
+#  router-id 192.0.2.1
+#  prefix-priority high route-map FRR-TAGS
+#  fast-reroute per-prefix enable prefix-priority low
+#  fast-reroute per-prefix enable area 0 prefix-priority high
+#  fast-reroute per-prefix remote-lfa area 0 maximum-cost 100
+#  fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+#  fast-reroute per-prefix ti-lfa
+#  fast-reroute per-prefix ti-lfa area 0
+#  fast-reroute per-prefix tie-break srlg required index 10
+#  fast-reroute per-prefix tie-break downstream index 20
+#  fast-reroute keep-all-paths
 
 # Using replaced
 

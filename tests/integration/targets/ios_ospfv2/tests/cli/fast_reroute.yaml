@@ -1,0 +1,105 @@
+---
+- ansible.builtin.debug:
+    msg: START fast_reroute ios_ospfv2 integration tests on connection={{ ansible_connection }}
+
+# OSPF LFA fast-reroute requires platform/license support not available on the
+# unlicensed C8000V CI target (rejects `fast-reroute` with `% Invalid input`).
+# Full merged/replaced/idempotency end-to-end coverage lives in the
+# `extensions/molecule/ospfv2` CISSHGO scenario; exercise offline rendered and
+# parsed states here so this target runs cleanly across all IOS-XE images.
+- block:
+    - name: Render OSPFv2 fast_reroute and prefix_priority configuration
+      register: result
+      cisco.ios.ios_ospfv2:
+        config:
+          processes:
+            - process_id: 200
+              router_id: 192.0.2.1
+              prefix_priority:
+                high:
+                  route_map: FRR-TAGS
+              fast_reroute:
+                keep_all_paths: true
+                per_prefix:
+                  enable:
+                    prefix_priority: low
+                    areas:
+                      - area: "0"
+                        prefix_priority: high
+                  remote_lfa:
+                    areas:
+                      - area: "0"
+                        maximum_cost: 100
+                        tunnel_mpls_ldp: true
+                  ti_lfa:
+                    set: true
+                    areas:
+                      - area: "0"
+                  tie_break:
+                    - attribute: srlg
+                      required: true
+                      index: 10
+                    - attribute: downstream
+                      index: 20
+        state: rendered
+
+    - name: Assert expected fast_reroute commands were rendered
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.rendered == expected_commands
+      vars:
+        expected_commands:
+          - router ospf 200
+          - fast-reroute keep-all-paths
+          - fast-reroute per-prefix enable prefix-priority low
+          - fast-reroute per-prefix ti-lfa
+          - prefix-priority high route-map FRR-TAGS
+          - router-id 192.0.2.1
+          - fast-reroute per-prefix enable area 0 prefix-priority high
+          - fast-reroute per-prefix remote-lfa area 0 maximum-cost 100
+          - fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+          - fast-reroute per-prefix ti-lfa area 0
+          - fast-reroute per-prefix tie-break srlg required index 10
+          - fast-reroute per-prefix tie-break downstream index 20
+
+    - name: Parse OSPFv2 fast_reroute and prefix_priority configuration
+      register: result
+      cisco.ios.ios_ospfv2:
+        running_config: |
+          router ospf 200
+           router-id 192.0.2.1
+           prefix-priority high route-map FRR-TAGS
+           fast-reroute per-prefix enable prefix-priority low
+           fast-reroute per-prefix enable area 0 prefix-priority high
+           fast-reroute per-prefix remote-lfa area 0 maximum-cost 100
+           fast-reroute per-prefix remote-lfa area 0 tunnel mpls-ldp
+           fast-reroute per-prefix ti-lfa
+           fast-reroute per-prefix ti-lfa area 0
+           fast-reroute per-prefix tie-break srlg required index 10
+           fast-reroute per-prefix tie-break downstream index 20
+           fast-reroute keep-all-paths
+        state: parsed
+
+    - name: Assert parsed fast_reroute facts match expected
+      ansible.builtin.assert:
+        that:
+          - result.changed == false
+          - result.parsed.processes[0].prefix_priority.high.route_map == "FRR-TAGS"
+          - result.parsed.processes[0].fast_reroute.keep_all_paths == true
+          - result.parsed.processes[0].fast_reroute.per_prefix.enable.prefix_priority == "low"
+          - result.parsed.processes[0].fast_reroute.per_prefix.enable.areas == expected_enable_areas
+          - result.parsed.processes[0].fast_reroute.per_prefix.remote_lfa.areas == expected_remote_lfa_areas
+          - result.parsed.processes[0].fast_reroute.per_prefix.ti_lfa.set == true
+          - result.parsed.processes[0].fast_reroute.per_prefix.ti_lfa.areas == expected_ti_lfa_areas
+          - result.parsed.processes[0].fast_reroute.per_prefix.tie_break | length == 2
+      vars:
+        expected_enable_areas:
+          - area: "0"
+            prefix_priority: high
+        expected_remote_lfa_areas:
+          - area: "0"
+            maximum_cost: 100
+            tunnel_mpls_ldp: true
+        expected_ti_lfa_areas:
+          - area: "0"
