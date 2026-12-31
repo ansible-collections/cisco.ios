@@ -3550,3 +3550,91 @@ class TestIosAclsModule(TestIosModule):
             },
         ]
         self.assertEqual(parsed_list, result["parsed"])
+
+    def test_ios_acls_ipv6_wildcard_device_form_is_unchanged(self):
+        self.execute_show_command.return_value = dedent(
+            """\
+            ipv6 access-list TESTV6
+             sequence 100 permit ipv6 0:0:4::1 2001:DB8:1233:ABCD::2 0:0:2:: 2001:DB8:1231:ABCD::7
+            """,
+        )
+        self.execute_show_command_name.return_value = ""
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        afi="ipv6",
+                        acls=[
+                            dict(
+                                name="TESTV6",
+                                aces=[
+                                    dict(
+                                        sequence=100,
+                                        grant="permit",
+                                        protocol="ipv6",
+                                        source=dict(
+                                            address="2001:DB8:1234:ABCD::1",
+                                            wildcard_bits="2001:DB8:1233:ABCD::2",
+                                        ),
+                                        destination=dict(
+                                            address="2001:DB8:1232:ABCD::7",
+                                            wildcard_bits="2001:DB8:1231:ABCD::7",
+                                        ),
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                ],
+                state="replaced",
+            ),
+        )
+        self.execute_module(changed=False, commands=[])
+
+    def test_ios_acls_ipv6_wildcard_real_address_change_still_updates(self):
+        self.execute_show_command.return_value = dedent(
+            """\
+            ipv6 access-list TESTV6
+             sequence 100 permit ipv6 0:0:4::1 2001:DB8:1233:ABCD::2 0:0:2:: 2001:DB8:1231:ABCD::7
+            """,
+        )
+        self.execute_show_command_name.return_value = ""
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        afi="ipv6",
+                        acls=[
+                            dict(
+                                name="TESTV6",
+                                aces=[
+                                    dict(
+                                        sequence=100,
+                                        grant="permit",
+                                        protocol="ipv6",
+                                        source=dict(
+                                            address="2001:DB8:123C:ABCD::1",
+                                            wildcard_bits="2001:DB8:1233:ABCD::2",
+                                        ),
+                                        destination=dict(
+                                            address="2001:DB8:1232:ABCD::7",
+                                            wildcard_bits="2001:DB8:1231:ABCD::7",
+                                        ),
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                ],
+                state="replaced",
+            ),
+        )
+        self.execute_module(
+            changed=True,
+            commands=[
+                "ipv6 access-list TESTV6",
+                "no permit ipv6 0:0:4::1 2001:DB8:1233:ABCD::2 0:0:2:: 2001:DB8:1231:ABCD::7 sequence 100",
+                "permit ipv6 2001:DB8:123C:ABCD::1 2001:DB8:1233:ABCD::2 2001:DB8:1232:ABCD::7 2001:DB8:1231:ABCD::7 sequence 100",
+            ],
+            sort=False,
+        )

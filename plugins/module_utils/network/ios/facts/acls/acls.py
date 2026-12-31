@@ -162,7 +162,9 @@ class AclsFacts(object):
 
             def factor_source_dest(ace, typ):
                 temp = ace.get(typ, {})
-                # TODO complete the ipv6 delta logic
+                # Keep the address printed by the device. IOS clears IPv6 wildcard
+                # bits (address & ~wildcard); Acls._aces_match treats that stored
+                # form as the same ACE the playbook requested.
                 if temp.get("address"):
                     ace[typ]["address"] = temp.get("address")
                     ace[typ]["wildcard_bits"] = temp.get("wildcard_bits")
